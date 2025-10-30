@@ -1,6 +1,7 @@
 package com.example.recola
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -15,12 +16,107 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Send
 
 import androidx.compose.material.icons.filled.History
-
-
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 
 
 @Composable
-fun SignInPage(nav: NavController) {
+fun ThePropertiesPage(navController: NavController) {
+    var searchQuery by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(56.dp),
+                placeholder = { Text("Search properties...") },
+                singleLine = true,
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                shape = RoundedCornerShape(12.dp)
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            OutlinedButton(
+                onClick = { /* TODO: implement filter logic */ },
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(Icons.Default.Settings, contentDescription = "Filter")
+                Spacer(Modifier.width(4.dp))
+                Text("Filters")
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            item {
+                PropertyCard(
+                    title = "Property #1",
+                    address = "12 West Street, Sheffield S1 4GH",
+                    description = "Spacious 2-bedroom flat located in the heart of the city. Close to local shops and transport links.",
+                    onClick = { navController.navigate("tenantsBills/1") }
+                )
+            }
+            item {
+                PropertyCard(
+                    title = "Property #2",
+                    address = "22 Highfield Road, Sheffield S11 7PT",
+                    description = "Modern 3-bedroom semi-detached house with a private garden and driveway.",
+                    onClick = { navController.navigate("tenantsBills/2") }
+                )
+            }
+            item {
+                PropertyCard(
+                    title = "Property #3",
+                    address = "5 Meadow Lane, Sheffield S8 0XZ",
+                    description = "Recently refurbished student property featuring 4 bedrooms and large communal space.",
+                    onClick = { navController.navigate("tenantsBills/3") }
+                )
+            }
+            item {
+                PropertyCard(
+                    title = "Property #4",
+                    address = "89 London Road, Sheffield S2 4LR",
+                    description = "1-bedroom apartment ideal for professionals. Includes balcony and modern kitchen.",
+                    onClick = { navController.navigate("tenantsBills/4") }
+                )
+            }
+            item {
+                PropertyCard(
+                    title = "Property #5",
+                    address = "45 Park View, Sheffield S10 3RA",
+                    description = "Luxury penthouse with scenic park views and two allocated parking spaces.",
+                    onClick = { navController.navigate("tenantsBills/5") }
+                )
+            }
+            item {
+                PropertyCard(
+                    title = "Property #6",
+                    address = "8 Riverside Court, Sheffield S9 1QL",
+                    description = "Quiet riverside apartment with two bedrooms and open-plan kitchen/living area.",
+                    onClick = { navController.navigate("tenantsBills/6") }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun TheSignInPage(nav: NavController) {
     Column(Modifier.padding(16.dp)) {
         Text("Sign in / From Nav Bar", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(12.dp))
@@ -31,7 +127,7 @@ fun SignInPage(nav: NavController) {
     }
 }
 @Composable
-fun TenantsAndBillsPage(nav: NavController, propertyId: String) {
+fun TheTenantsAndBillsPage(nav: NavController, propertyId: String) {
     val tenants = listOf("Alice Johnson", "Ben Smith", "Charlie Green")
     val bills = listOf("Electricity", "Water", "Internet")
     val suppliers = mapOf(
@@ -152,52 +248,7 @@ fun TenantsAndBillsPage(nav: NavController, propertyId: String) {
 
 
 @Composable
-fun CustomRentAndBillsPage(nav: NavController, propertyId: String) {
-    Column(Modifier.padding(16.dp)) {
-        Text("Custom rent & bills (Property $propertyId)", style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(8.dp))
-        Text("Here you can later add non-equal split rules, per-tenant charges, etc.")
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = { nav.popBackStack() }) { Text("Back") }
-    }
-}
-
-@Composable
-fun ContactPage(nav: NavController) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "Contact Page",
-            style = MaterialTheme.typography.titleLarge
-        )
-        Spacer(Modifier.height(16.dp))
-
-        Button(
-            onClick = { nav.navigate("emailRequest/1") }, // '1' is a placeholder billId
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Go to Email Request Page")
-        }
-
-        Spacer(Modifier.height(12.dp))
-
-        Button(
-            onClick = { nav.navigate("contactHistory") },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("View Contact History")
-        }
-    }
-}
-
-
-@Composable
-fun EmailRequestPage(nav: NavController, billId: String) {
-    // Form state
+fun TheEmailRequestPage(nav: NavController, billId: String) {
     var tenantEmail by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var paymentMethod by remember { mutableStateOf("") }
@@ -211,7 +262,6 @@ fun EmailRequestPage(nav: NavController, billId: String) {
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-        // 🏷️ Header
         Text(
             text = "Contact Tenant / Send Payment Request",
             style = MaterialTheme.typography.headlineMedium
@@ -225,7 +275,6 @@ fun EmailRequestPage(nav: NavController, billId: String) {
 
         Spacer(Modifier.height(16.dp))
 
-        // 🕓 History Button
         OutlinedButton(
             onClick = { nav.navigate("contactHistory") },
             modifier = Modifier.fillMaxWidth(),
@@ -238,7 +287,6 @@ fun EmailRequestPage(nav: NavController, billId: String) {
 
         Spacer(Modifier.height(24.dp))
 
-        // 📧 Email form section
         ElevatedCard(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
@@ -305,11 +353,9 @@ fun EmailRequestPage(nav: NavController, billId: String) {
 
         Spacer(Modifier.height(24.dp))
 
-        // 📨 Send Button
         Button(
             onClick = {
                 // TODO: send constructed email logic
-                // Example: email constructed from the above fields
                 nav.popBackStack()
             },
             modifier = Modifier.fillMaxWidth(),
@@ -323,7 +369,7 @@ fun EmailRequestPage(nav: NavController, billId: String) {
 }
 
 @Composable
-fun ContactHistoryPage(nav: NavController) {
+fun TheContactHistoryPage(nav: NavController) {
     Column(Modifier.padding(16.dp)) {
         Text("History of contacts", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
@@ -333,26 +379,12 @@ fun ContactHistoryPage(nav: NavController) {
     }
 }
 
-@Composable
-fun SoundPage(nav: NavController) {
-    Column(Modifier.padding(16.dp)) {
-        Text("Sound settings", style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = { nav.popBackStack() }) { Text("Back") }
-    }
-}
+
+
+
 
 @Composable
-fun AccessibilityPage(nav: NavController) {
-    Column(Modifier.padding(16.dp)) {
-        Text("Accessibility settings", style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = { nav.popBackStack() }) { Text("Back") }
-    }
-}
-
-@Composable
-fun AccountPage(nav: NavController) {
+fun TheAccountPage(nav: NavController) {
     Column(Modifier.padding(16.dp)) {
         Text("Account", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(12.dp))

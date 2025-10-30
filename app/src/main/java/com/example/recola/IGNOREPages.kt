@@ -1,18 +1,14 @@
 package com.example.recola
-
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -28,102 +24,7 @@ import java.time.format.DateTimeFormatter
 
 
 @Composable
-fun PropertiesPage(navController: NavController) {
-    var searchQuery by remember { mutableStateOf("") }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(56.dp),
-                placeholder = { Text("Search properties...") },
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
-                shape = RoundedCornerShape(12.dp)
-            )
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            OutlinedButton(
-                onClick = { /* TODO: implement filter logic */ },
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Default.Settings, contentDescription = "Filter")
-                Spacer(Modifier.width(4.dp))
-                Text("Filters")
-            }
-        }
-
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            item {
-                PropertyCard(
-                    title = "Property #1",
-                    address = "12 West Street, Sheffield S1 4GH",
-                    description = "Spacious 2-bedroom flat located in the heart of the city. Close to local shops and transport links.",
-                    onClick = { navController.navigate("tenantsBills/1") }
-                )
-            }
-            item {
-                PropertyCard(
-                    title = "Property #2",
-                    address = "22 Highfield Road, Sheffield S11 7PT",
-                    description = "Modern 3-bedroom semi-detached house with a private garden and driveway.",
-                    onClick = { navController.navigate("tenantsBills/2") }
-                )
-            }
-            item {
-                PropertyCard(
-                    title = "Property #3",
-                    address = "5 Meadow Lane, Sheffield S8 0XZ",
-                    description = "Recently refurbished student property featuring 4 bedrooms and large communal space.",
-                    onClick = { navController.navigate("tenantsBills/3") }
-                )
-            }
-            item {
-                PropertyCard(
-                    title = "Property #4",
-                    address = "89 London Road, Sheffield S2 4LR",
-                    description = "1-bedroom apartment ideal for professionals. Includes balcony and modern kitchen.",
-                    onClick = { navController.navigate("tenantsBills/4") }
-                )
-            }
-            item {
-                PropertyCard(
-                    title = "Property #5",
-                    address = "45 Park View, Sheffield S10 3RA",
-                    description = "Luxury penthouse with scenic park views and two allocated parking spaces.",
-                    onClick = { navController.navigate("tenantsBills/5") }
-                )
-            }
-            item {
-                PropertyCard(
-                    title = "Property #6",
-                    address = "8 Riverside Court, Sheffield S9 1QL",
-                    description = "Quiet riverside apartment with two bedrooms and open-plan kitchen/living area.",
-                    onClick = { navController.navigate("tenantsBills/6") }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun PropertyCard(title: String, address: String, description: String, onClick: () -> Unit) {
+fun ThePropertyCard(title: String, address: String, description: String, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
@@ -143,17 +44,16 @@ fun PropertyCard(title: String, address: String, description: String, onClick: (
 
 
 @Composable
-fun BillsPage(navController: NavController) {
+fun TheBillsPage(navController: NavController) {
     data class Bill(
         val id: Int,
         val utility: String,
         val amount: String,
-        val dueDate: String, // We'll format this for display
+        val dueDate: String,
         val isPaid: Boolean,
         val isOverdue: Boolean
     )
 
-    // Use consistent DD-MM-YYYY formatting for all dates
     val allBills = remember {
         listOf(
             Bill(1, "Electricity", "£65.00", "15-10-2025", isPaid = false, isOverdue = true),
@@ -168,13 +68,12 @@ fun BillsPage(navController: NavController) {
     var showUnpaidOnly by remember { mutableStateOf(false) }
     var sortDescending by remember { mutableStateOf(true) }
 
-    // Sort by date (convert DD-MM-YYYY to LocalDate safely)
     fun parseDate(dateString: String): LocalDate {
         return try {
             val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
             LocalDate.parse(dateString, formatter)
         } catch (e: Exception) {
-            LocalDate.MIN // fallback
+            LocalDate.MIN
         }
     }
 
@@ -194,7 +93,6 @@ fun BillsPage(navController: NavController) {
         Text("Bills Overview", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(12.dp))
 
-        // 🔘 Toggle + Sort controls
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -220,7 +118,6 @@ fun BillsPage(navController: NavController) {
 
         Spacer(Modifier.height(16.dp))
 
-        // 📊 Grouped Bills
         billsByUtility.forEach { (utility, bills) ->
             Text(
                 text = utility,
@@ -240,7 +137,6 @@ fun BillsPage(navController: NavController) {
                     Column(Modifier.padding(12.dp)) {
                         Text("Amount: ${bill.amount}", style = MaterialTheme.typography.bodyLarge)
 
-                        // ✅ Dates now always shown as DD-MM-YYYY
                         Text(
                             "Due: ${bill.dueDate}",
                             color = if (bill.isOverdue) Color.Red else Color.Gray,
@@ -261,7 +157,6 @@ fun BillsPage(navController: NavController) {
 
         Spacer(Modifier.height(16.dp))
 
-        // 📩 Email Request Button
         Button(
             onClick = { navController.navigate("emailRequest/1") },
             modifier = Modifier.fillMaxWidth(),
@@ -277,7 +172,7 @@ fun BillsPage(navController: NavController) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SuppliersPage(navController: NavController) {
+fun TheSuppliersPage(navController: NavController) {
     data class Supplier(
         val id: Int,
         val name: String,
@@ -412,7 +307,7 @@ fun SuppliersPage(navController: NavController) {
 
 
 @Composable
-fun SettingsPage(navController: NavController) {
+fun TheSettingsPage(navController: NavController) {
     var soundEnabled by remember { mutableStateOf(true) }
     var vibrationEnabled by remember { mutableStateOf(false) }
     var volumeLevel by remember { mutableStateOf(0.7f) }

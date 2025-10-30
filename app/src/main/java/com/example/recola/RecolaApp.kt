@@ -1,5 +1,7 @@
 package com.example.recola
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -8,8 +10,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.material3.Text
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -91,18 +91,12 @@ fun RecolaApp() {
                 val id = back.arguments?.getString("propertyId") ?: "0"
                 TenantsAndBillsPage(navController, id)
             }
-            composable("customRent/{propertyId}") { back ->
-                val id = back.arguments?.getString("propertyId") ?: "0"
-                CustomRentAndBillsPage(navController, id)
-            }
+
             composable("emailRequest/{billId}") { back ->
                 val billId = back.arguments?.getString("billId") ?: "0"
                 EmailRequestPage(navController, billId)
             }
             composable("contactHistory") { ContactHistoryPage(navController) }
-            composable("settings/sound") { SoundPage(navController) }
-            composable("settings/accessibility") { AccessibilityPage(navController) }
-            composable("account") { AccountPage(navController) }
         }
     }
 }
