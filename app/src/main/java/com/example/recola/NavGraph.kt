@@ -2,10 +2,9 @@ package com.example.recola
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.filled.ShoppingCart // for Suppliers (alt)
-import androidx.compose.material.icons.filled.List         // fallback for Bills
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.List
 import androidx.compose.ui.graphics.vector.ImageVector
-
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -81,7 +80,7 @@ fun RecolaApp() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable("properties") { PropertiesPage(navController) }
-            composable("contact") { ContactPage(navController) }
+            composable("contact") { EmailRequestPage(navController, billId = "1") }
             composable("bills") { BillsPage(navController) }
             composable("suppliers") { SuppliersPage(navController) }
             composable("settings") { SettingsPage(navController) }
