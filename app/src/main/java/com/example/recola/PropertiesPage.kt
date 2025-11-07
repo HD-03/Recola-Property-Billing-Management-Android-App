@@ -1,18 +1,20 @@
 package com.example.recola
-import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 
 @Composable
 fun PropertiesPage(navController: NavController) {
@@ -55,13 +57,14 @@ fun PropertiesPage(navController: NavController) {
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
                 PropertyCard(
                     title = "Property #1",
                     address = "12 West Street, Sheffield S1 4GH",
-                    description = "Spacious 2-bedroom flat located in the heart of the city. Close to local shops and transport links.",
+                    description = "Spacious 2-bedroom flat located in the heart of the city.",
+                    imageRes = R.drawable.property1,
                     onClick = { navController.navigate("tenantsBills/1") }
                 )
             }
@@ -69,7 +72,8 @@ fun PropertiesPage(navController: NavController) {
                 PropertyCard(
                     title = "Property #2",
                     address = "22 Highfield Road, Sheffield S11 7PT",
-                    description = "Modern 3-bedroom semi-detached house with a private garden and driveway.",
+                    description = "Modern 3-bedroom house with private garden and driveway.",
+                    imageRes = R.drawable.property1,
                     onClick = { navController.navigate("tenantsBills/2") }
                 )
             }
@@ -77,52 +81,90 @@ fun PropertiesPage(navController: NavController) {
                 PropertyCard(
                     title = "Property #3",
                     address = "5 Meadow Lane, Sheffield S8 0XZ",
-                    description = "Recently refurbished student property featuring 4 bedrooms and large communal space.",
+                    description = "Refurbished 4-bedroom student property with large communal area.",
+                    imageRes = R.drawable.property1,
                     onClick = { navController.navigate("tenantsBills/3") }
                 )
             }
             item {
                 PropertyCard(
                     title = "Property #4",
-                    address = "89 London Road, Sheffield S2 4LR",
-                    description = "1-bedroom apartment ideal for professionals. Includes balcony and modern kitchen.",
-                    onClick = { navController.navigate("tenantsBills/4") }
+                    address = "100 Dracokt Lane, Sheffield S8 0XZ",
+                    description = "Refurbished 4-bedroom student property with large communal area.",
+                    imageRes = R.drawable.property1,
+                    onClick = { navController.navigate("tenantsBills/3") }
                 )
             }
-            item {
-                PropertyCard(
-                    title = "Property #5",
-                    address = "45 Park View, Sheffield S10 3RA",
-                    description = "Luxury penthouse with scenic park views and two allocated parking spaces.",
-                    onClick = { navController.navigate("tenantsBills/5") }
-                )
-            }
-            item {
-                PropertyCard(
-                    title = "Property #6",
-                    address = "8 Riverside Court, Sheffield S9 1QL",
-                    description = "Quiet riverside apartment with two bedrooms and open-plan kitchen/living area.",
-                    onClick = { navController.navigate("tenantsBills/6") }
-                )
-            }
+            // … add more items here as needed
         }
     }
 }
 
 @Composable
-fun PropertyCard(title: String, address: String, description: String, onClick: () -> Unit) {
+fun PropertyCard(
+    title: String,
+    address: String,
+    description: String,
+    imageRes: Int,
+    onClick: () -> Unit
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(address, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(6.dp))
-            Text(description, style = MaterialTheme.typography.bodySmall)
+        Row(
+            modifier = Modifier
+                .padding(12.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // --- Left Image ---
+            Image(
+                painter = painterResource(id = imageRes),
+                contentDescription = "Property image",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(90.dp)
+
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            // --- Right Text Column ---
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        color = MaterialTheme.colorScheme.primary
+                    ),
+                    maxLines = 1
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = address,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 3
+                )
+            }
         }
     }
 }
-
