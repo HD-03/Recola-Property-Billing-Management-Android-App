@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
@@ -13,7 +14,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.FontScaling
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 
 @Composable
@@ -49,7 +53,7 @@ fun PropertiesPage(navController: NavController) {
                 onClick = { /* TODO: implement filter logic */ },
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Icon(Icons.Default.Settings, contentDescription = "Filter")
+                Icon(Icons.Default.FilterAlt, contentDescription = "Filter")
                 Spacer(Modifier.width(4.dp))
                 Text("Filters")
             }
@@ -61,7 +65,7 @@ fun PropertiesPage(navController: NavController) {
         ) {
             item {
                 PropertyCard(
-                    title = "Property #1",
+                    title = "Herold Manor",
                     address = "12 West Street, Sheffield S1 4GH",
                     description = "Spacious 2-bedroom flat located in the heart of the city.",
                     imageRes = R.drawable.property1,
@@ -70,28 +74,28 @@ fun PropertiesPage(navController: NavController) {
             }
             item {
                 PropertyCard(
-                    title = "Property #2",
+                    title = "RestLane Way",
                     address = "22 Highfield Road, Sheffield S11 7PT",
                     description = "Modern 3-bedroom house with private garden and driveway.",
-                    imageRes = R.drawable.property1,
+                    imageRes = R.drawable.property2,
                     onClick = { navController.navigate("tenantsBills/2") }
                 )
             }
             item {
                 PropertyCard(
-                    title = "Property #3",
+                    title = "Draycot Living",
                     address = "5 Meadow Lane, Sheffield S8 0XZ",
                     description = "Refurbished 4-bedroom student property with large communal area.",
-                    imageRes = R.drawable.property1,
+                    imageRes = R.drawable.property3,
                     onClick = { navController.navigate("tenantsBills/3") }
                 )
             }
             item {
                 PropertyCard(
-                    title = "Property #4",
+                    title = "Walowitz Manor",
                     address = "100 Dracokt Lane, Sheffield S8 0XZ",
                     description = "Refurbished 4-bedroom student property with large communal area.",
-                    imageRes = R.drawable.property1,
+                    imageRes = R.drawable.property4,
                     onClick = { navController.navigate("tenantsBills/3") }
                 )
             }
@@ -131,7 +135,7 @@ fun PropertyCard(
                 contentDescription = "Property image",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(90.dp)
+                    .size(100.dp)
 
             )
 
@@ -145,14 +149,18 @@ fun PropertyCard(
             ) {
                 Text(
                     text = title,
+                    fontSize = 25.sp,
                     style = MaterialTheme.typography.titleMedium.copy(
                         color = MaterialTheme.colorScheme.primary
                     ),
                     maxLines = 1
+
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = address,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2
@@ -160,6 +168,8 @@ fun PropertyCard(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = description,
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 3
