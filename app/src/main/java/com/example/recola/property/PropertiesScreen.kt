@@ -1,13 +1,13 @@
-package com.example.recola
+package com.example.recola.property
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -15,14 +15,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.FontScaling
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.recola.R
 
 @Composable
-fun PropertiesPage(navController: NavController) {
+fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavController) {
     var searchQuery by remember { mutableStateOf("") }
+
+    val properties by viewModel.propertiesList.collectAsState(initial = emptyList())
 
     Column(
         modifier = Modifier
@@ -57,56 +60,36 @@ fun PropertiesPage(navController: NavController) {
                 Spacer(Modifier.width(4.dp))
                 Text("Filters")
             }
+
+            OutlinedButton(
+                onClick = { viewModel.addProperty()},
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Add")
+                Spacer(Modifier.width(4.dp))
+            }
         }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item {
-                PropertyCard(
-                    title = "Herold Manor",
-                    address = "12 West Street, Sheffield S1 4GH",
-                    description = "Spacious 2-bedroom flat located in the heart of the city.",
-                    imageRes = R.drawable.property1,
-                    onClick = { navController.navigate("tenantsBills/1") }
-                )
+            properties.forEach { p ->
+                item {
+                    PropertyCard(
+                        address = p.addressLine1 + ", " + p.addressLine2 + ", " + p.postcode,
+                        description = p.notes.orEmpty(),
+                        imageRes = R.drawable.property1,
+                        onClick = { navController.navigate("tenantsBills/${p.id}") }
+                    )
+                }
             }
-            item {
-                PropertyCard(
-                    title = "RestLane Way",
-                    address = "22 Highfield Road, Sheffield S11 7PT",
-                    description = "Modern 3-bedroom house with private garden and driveway.",
-                    imageRes = R.drawable.property2,
-                    onClick = { navController.navigate("tenantsBills/2") }
-                )
-            }
-            item {
-                PropertyCard(
-                    title = "Draycot Living",
-                    address = "5 Meadow Lane, Sheffield S8 0XZ",
-                    description = "Refurbished 4-bedroom student property with large communal area.",
-                    imageRes = R.drawable.property3,
-                    onClick = { navController.navigate("tenantsBills/3") }
-                )
-            }
-            item {
-                PropertyCard(
-                    title = "Walowitz Manor",
-                    address = "100 Dracokt Lane, Sheffield S8 0XZ",
-                    description = "Refurbished 4-bedroom student property with large communal area.",
-                    imageRes = R.drawable.property4,
-                    onClick = { navController.navigate("tenantsBills/3") }
-                )
-            }
-            // … add more items here as needed
         }
     }
 }
 
 @Composable
 fun PropertyCard(
-    title: String,
     address: String,
     description: String,
     imageRes: Int,
@@ -147,16 +130,6 @@ fun PropertyCard(
                     .fillMaxWidth()
                     .weight(1f)
             ) {
-                Text(
-                    text = title,
-                    fontSize = 25.sp,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        color = MaterialTheme.colorScheme.primary
-                    ),
-                    maxLines = 1
-
-                )
-                Spacer(Modifier.height(2.dp))
                 Text(
                     text = address,
                     fontSize = 15.sp,

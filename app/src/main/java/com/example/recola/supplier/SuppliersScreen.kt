@@ -1,4 +1,4 @@
-package com.example.recola
+package com.example.recola.supplier
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
@@ -36,7 +36,7 @@ import androidx.navigation.NavController
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SuppliersPage(navController: NavController) {
+fun SuppliersScreen(navController: NavController) {
     data class Supplier(
         val id: Int,
         val name: String,

@@ -1,4 +1,4 @@
-package com.example.recola
+package com.example.recola.setting
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,7 +35,7 @@ import androidx.navigation.NavController
 
 
 @Composable
-fun SettingsPage(navController: NavController) {
+fun SettingsScreen(navController: NavController) {
     var soundEnabled by remember { mutableStateOf(true) }
     var vibrationEnabled by remember { mutableStateOf(false) }
     var volumeLevel by remember { mutableStateOf(0.7f) }

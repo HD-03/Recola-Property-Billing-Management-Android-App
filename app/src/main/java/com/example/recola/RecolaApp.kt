@@ -32,6 +32,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.example.recola.property.PropertiesScreen
+import com.example.recola.navigation.BottomNavbar
+import com.example.recola.navigation.NavGraph
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,110 +74,12 @@ fun RecolaApp() {
 
         },
         bottomBar = {
-            BottomNavBar(navController)
+            BottomNavbar(navController)
         }
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = "properties",
-            modifier = Modifier.padding(innerPadding)
-        ) {
-            composable("properties") { PropertiesPage(navController) }
-            composable("contact") { EmailRequestPage(navController, billId = "1") }
-            composable("bills") { BillsPage(navController) }
-            composable("suppliers") { SuppliersPage(navController) }
-            composable("settings") { SettingsPage(navController) }
-
-            // keep all your other routes
-            composable("signin") { SignInPage(navController) }
-            composable("tenantsBills/{propertyId}") { back ->
-                val id = back.arguments?.getString("propertyId") ?: "0"
-                TenantsAndBillsPage(navController, id)
-            }
-
-            composable("emailRequest/{billId}") { back ->
-                val billId = back.arguments?.getString("billId") ?: "0"
-                EmailRequestPage(navController, billId)
-            }
-            composable("contactHistory") { ContactHistoryPage(navController) }
+        Box(modifier = Modifier.padding(innerPadding)) {
+            NavGraph(navController)
         }
     }
 }
-@Composable
-fun BottomNavBar(navController: androidx.navigation.NavController) {
-    val items = listOf(
-        BottomNavItem("Contact", "contact", Icons.Filled.Phone),
-        BottomNavItem("Bills", "bills", Icons.Filled.List),          // fallback
-        BottomNavItem("Properties", "properties", Icons.Filled.Home),
-        BottomNavItem("Suppliers", "suppliers", Icons.Filled.ShoppingCart),
-        BottomNavItem("Settings", "settings", Icons.Filled.Settings)
-    )
-
-
-    val currentDestination = navController.currentBackStackEntryAsState().value?.destination?.route
-
-    Surface(
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        tonalElevation = 6.dp,
-        shadowElevation = 6.dp,
-        color = Color.White,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(70.dp)
-                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                .background(Color.White)
-        ) {
-            items.forEach { item ->
-                val isSelected = currentDestination == item.route
-                val backgroundColor = if (isSelected) Color(0xFFF0F0F0) else Color.White
-
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .background(backgroundColor)
-                        .clickable {
-                            if (!isSelected) {
-                                navController.navigate(item.route) {
-                                    popUpTo("properties") { inclusive = false }
-                                    launchSingleTop = true
-                                }
-                            }
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            imageVector = item.icon,
-                            contentDescription = item.label,
-                            tint = if (isSelected) Color.Black else Color.Gray
-                        )
-                        Text(
-                            text = item.label,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) Color.Black else Color.Gray,
-                            fontSize = 12.sp
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-
-
-
-data class BottomNavItem(
-    val label: String,
-    val route: String,
-    val icon: ImageVector
-)
-
 
