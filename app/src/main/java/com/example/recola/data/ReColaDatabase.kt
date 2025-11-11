@@ -1,0 +1,24 @@
+package com.example.recola.data
+
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import android.content.Context
+import com.example.recola.property.PropertyEntity
+import com.example.recola.property.PropertyDAO
+
+@Database(entities = [PropertyEntity::class], version = 1, exportSchema = false)
+abstract class ReColaDatabase : RoomDatabase() {
+
+    companion object {
+        private const val DB_NAME = "recola_db"
+
+        private fun buildDatabase(context: Context) = Room.databaseBuilder( context, ReColaDatabase::class.java, DB_NAME).fallbackToDestructiveMigration().build()
+
+        @Volatile private var thisDB: ReColaDatabase? = null
+
+        fun getDB(context: Context): ReColaDatabase = thisDB ?: synchronized(this) {
+            thisDB ?: buildDatabase(context).also {thisDB = it}
+        }
+    }
+}
