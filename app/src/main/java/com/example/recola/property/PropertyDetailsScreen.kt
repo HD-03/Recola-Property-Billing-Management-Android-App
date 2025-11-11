@@ -1,4 +1,4 @@
-package com.example.recola.tenant
+package com.example.recola.property
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 
 @Composable
-fun TenantsAndBillsScreen(nav: NavController, propertyId: String) {
+fun PropertyDetailsScreen(nav: NavController, propertyId: Int) {
     val tenants = listOf("Alice Johnson", "Ben Smith", "Charlie Green")
     val bills = listOf("Electricity", "Water", "Internet")
     val suppliers = mapOf(

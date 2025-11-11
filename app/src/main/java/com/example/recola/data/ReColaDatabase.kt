@@ -6,8 +6,9 @@ import androidx.room.RoomDatabase
 import android.content.Context
 import com.example.recola.property.PropertyEntity
 import com.example.recola.property.PropertyDAO
+import com.example.recola.tenant.TenantEntity
 
-@Database(entities = [PropertyEntity::class], version = 1, exportSchema = false)
+@Database(entities = [PropertyEntity::class, TenantEntity::class], version = 2, exportSchema = false)
 abstract class ReColaDatabase : RoomDatabase() {
     abstract fun PropertyDAO(): PropertyDAO
     companion object {

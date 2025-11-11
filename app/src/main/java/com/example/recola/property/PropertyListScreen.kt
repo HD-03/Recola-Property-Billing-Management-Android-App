@@ -1,5 +1,9 @@
 package com.example.recola.property
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,22 +14,26 @@ import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.recola.R
+import java.io.File
 
 @Composable
-fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavController) {
+fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavController) {
     var searchQuery by remember { mutableStateOf("") }
 
     val properties by viewModel.propertiesList.collectAsState(initial = emptyList())
+
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -60,9 +68,8 @@ fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavControlle
                 Spacer(Modifier.width(4.dp))
                 Text("Filters")
             }
-
             OutlinedButton(
-                onClick = { viewModel.addProperty()},
+                onClick = { showAddDialog = true },
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add")
@@ -79,11 +86,29 @@ fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavControlle
                     PropertyCard(
                         address = p.addressLine1 + ", " + p.addressLine2 + ", " + p.postcode,
                         description = p.notes.orEmpty(),
-                        imageRes = R.drawable.property1,
-                        onClick = { navController.navigate("tenantsBills/${p.id}") }
+                        imagePath = p.imagePath.orEmpty(),
+                        onClick = { navController.navigate("properties/${p.id}") }
                     )
                 }
             }
+        }
+        if (showAddDialog) {
+            PropertyAddDialog({showAddDialog = false}, { newProperty ->
+                viewModel.insertProperty(PropertyEntity(
+                    id = 0,
+                    addressLine1 = newProperty.addressLine1,
+                    addressLine2 = newProperty.addressLine2,
+                    postcode = newProperty.postcode,
+                    notes = newProperty.notes,
+                    imagePath = newProperty.imageUri?.let { uri ->
+                        saveImagePath(
+                            context = navController.context,
+                            uri = uri
+                        )
+                    }
+                ))
+                showAddDialog = false
+            })
         }
     }
 }
@@ -92,7 +117,7 @@ fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavControlle
 fun PropertyCard(
     address: String,
     description: String,
-    imageRes: Int,
+    imagePath: String,
     onClick: () -> Unit
 ) {
     Card(
@@ -113,14 +138,26 @@ fun PropertyCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // --- Left Image ---
-            Image(
-                painter = painterResource(id = imageRes),
-                contentDescription = "Property image",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(100.dp)
+            val bitmap = getBitmap(imagePath)
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = "Property image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(100.dp)
 
-            )
+                )
+            } else {
+                Image(
+                    painter = painterResource(id = R.drawable.property1),
+                    contentDescription = "Property image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(100.dp)
+
+                )
+            }
 
             Spacer(modifier = Modifier.width(12.dp))
 
@@ -150,4 +187,28 @@ fun PropertyCard(
             }
         }
     }
+}
+
+fun saveImagePath(context: Context, uri: Uri): String? {
+    val inputStream = context.contentResolver.openInputStream(uri) ?: return null
+    val fileName = "property_image_${System.currentTimeMillis()}.jpg"
+    val file = File(context.filesDir, fileName)
+
+    file.outputStream().use { output ->
+        inputStream.copyTo(output)
+    }
+    inputStream.close()
+
+    return file.absolutePath
+}
+
+fun getBitmap(imagePath: String): Bitmap? {
+    var result: Bitmap? = null
+    if (imagePath.isNotEmpty()) {
+        val imgFile = File(imagePath)
+        if (imgFile.exists()) {
+            result = BitmapFactory.decodeFile(imgFile.absolutePath)
+        }
+    }
+    return result
 }

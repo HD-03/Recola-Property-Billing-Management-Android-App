@@ -1,13 +1,12 @@
 package com.example.recola.property
 
 import android.app.Application
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
 import kotlinx.coroutines.launch
 
-class PropertiesViewModel(app: Application) : AndroidViewModel(app) {
+class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     private val propertyDAO = ReColaDatabase.getDB(app).PropertyDAO()
 
     var propertiesList = propertyDAO.getAll()
@@ -25,6 +24,13 @@ class PropertiesViewModel(app: Application) : AndroidViewModel(app) {
         )
         viewModelScope.launch {
             propertyDAO.insert(newProperty)
+        }
+        propertiesList = propertyDAO.getAll()
+    }
+
+    fun insertProperty(property: PropertyEntity) {
+        viewModelScope.launch {
+            propertyDAO.insert(property)
         }
         propertiesList = propertyDAO.getAll()
     }
