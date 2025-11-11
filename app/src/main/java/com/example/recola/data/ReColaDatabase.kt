@@ -9,7 +9,7 @@ import com.example.recola.property.PropertyDAO
 
 @Database(entities = [PropertyEntity::class], version = 1, exportSchema = false)
 abstract class ReColaDatabase : RoomDatabase() {
-
+    abstract fun PropertyDAO(): PropertyDAO
     companion object {
         private const val DB_NAME = "recola_db"
 
