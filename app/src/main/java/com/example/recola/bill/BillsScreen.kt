@@ -1,4 +1,4 @@
-package com.example.recola
+package com.example.recola.bill
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,7 +35,7 @@ import kotlin.collections.component2
 
 
 @Composable
-fun BillsPage(navController: NavController) {
+fun BillsScreen(navController: NavController) {
     data class Bill(
         val id: Int,
         val utility: String,
