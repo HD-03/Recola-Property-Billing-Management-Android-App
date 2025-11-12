@@ -5,6 +5,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.NavHostController
+import com.example.recola.ContactHistoryPage
+import com.example.recola.EmailRequestPage
 import com.example.recola.property.PropertyListScreen
 import com.example.recola.bill.BillsScreen
 import com.example.recola.property.PropertyDetailsScreen
@@ -19,22 +21,34 @@ fun NavGraph(navController : NavHostController) {
         navController = navController,
         startDestination = BottomNavItem.Properties.route
     ) {
+        // Property routes
         composable(BottomNavItem.Properties.route) { backStackEntry ->
             val vm: PropertyViewModel = viewModel()
             PropertyListScreen(vm, navController)
         }
-        composable(BottomNavItem.Bills.route) {
-            BillsScreen(navController)
-        }
-        composable(BottomNavItem.Suppliers.route) {
-            SuppliersScreen(navController)
-        }
-        composable(BottomNavItem.Settings.route) {
-            SettingsScreen(navController)
-        }
         composable("properties/{propertyId}") { back ->
             val id = back.arguments?.getInt("propertyId") ?: 0
             PropertyDetailsScreen(navController, id)
+        }
+
+        // Bill routes
+        composable(BottomNavItem.Bills.route) {
+            BillsScreen(navController)
+        }
+
+        // Supplier routes
+        composable(BottomNavItem.Suppliers.route) {
+            SuppliersScreen(navController)
+        }
+
+        // Setting routes
+        composable(BottomNavItem.Settings.route) {
+            SettingsScreen(navController)
+        }
+
+        // Contact routes
+        composable (BottomNavItem.Contact.route) {
+            ContactHistoryPage(navController)
         }
     }
 }
