@@ -15,6 +15,7 @@ fun BottomNavbar(navController: NavHostController) {
         BottomNavItem.Properties,
         BottomNavItem.Bills,
         BottomNavItem.Suppliers,
+        BottomNavItem.Contact,
         BottomNavItem.Settings
     )
     NavigationBar {
