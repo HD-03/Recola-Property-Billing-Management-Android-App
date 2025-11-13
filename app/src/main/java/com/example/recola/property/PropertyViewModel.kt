@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
+import com.example.recola.property.data.PropertyEntity
 import kotlinx.coroutines.launch
 
 class PropertyViewModel(app: Application) : AndroidViewModel(app) {

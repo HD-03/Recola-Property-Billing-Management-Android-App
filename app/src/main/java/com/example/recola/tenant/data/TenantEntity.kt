@@ -1,20 +1,20 @@
-package com.example.recola.tenant
+package com.example.recola.tenant.data
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 import androidx.room.ForeignKey
-import com.example.recola.property.PropertyEntity
+import androidx.room.PrimaryKey
+import com.example.recola.property.data.PropertyEntity
 
 @Entity(TenantEntity.TABLE_NAME, foreignKeys = [
     ForeignKey(
         entity = PropertyEntity::class,
-        parentColumns = ["id"],
+        parentColumns = ["propertyId"],
         childColumns = ["propertyId"],
-        onDelete = ForeignKey.CASCADE
+        onDelete = ForeignKey.Companion.CASCADE
     )
 ])
 data class TenantEntity(
-    @PrimaryKey(autoGenerate = true) val id: Int,
+    @PrimaryKey(autoGenerate = true) val tenantId: Int,
     val propertyId: Int,
     val forename: String,
     val surname: String,

@@ -1,11 +1,10 @@
-package com.example.recola.property
+package com.example.recola.property.data
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
-import androidx.room.Upsert
-import com.example.recola.property.relations.PropertyWithTenants
+import com.example.recola.property.data.relations.PropertyWithTenants
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -19,10 +18,10 @@ interface PropertyDAO {
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME)
     fun getAll(): Flow<List<PropertyEntity>>
 
-    @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE id = :propertyId")
+    @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun get(propertyId: Int): Flow<PropertyEntity?>
 
     @Transaction
-    @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE id = :propertyId")
+    @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun getPropertyWithTenants(propertyId: Int): Flow<PropertyWithTenants?>
 }

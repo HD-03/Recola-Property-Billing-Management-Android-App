@@ -4,11 +4,16 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import android.content.Context
-import com.example.recola.property.PropertyEntity
-import com.example.recola.property.PropertyDAO
-import com.example.recola.tenant.TenantEntity
+import com.example.recola.bill.data.BillEntity
+import com.example.recola.bill.data.BillPaymentEntity
+import com.example.recola.property.data.PropertyEntity
+import com.example.recola.property.data.PropertyDAO
+import com.example.recola.property.data.relations.PropertySupplierCrossRef
+import com.example.recola.supplier.data.SupplierEntity
+import com.example.recola.supplier.data.UtilitySupplierEntity
+import com.example.recola.tenant.data.TenantEntity
 
-@Database(entities = [PropertyEntity::class, TenantEntity::class], version = 2, exportSchema = false)
+@Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, BillPaymentEntity::class, PropertySupplierCrossRef::class], version = 3, exportSchema = false)
 abstract class ReColaDatabase : RoomDatabase() {
     abstract fun PropertyDAO(): PropertyDAO
     companion object {
