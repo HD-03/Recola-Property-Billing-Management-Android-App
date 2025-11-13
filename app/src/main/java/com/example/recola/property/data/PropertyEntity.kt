@@ -1,11 +1,11 @@
-package com.example.recola.property
+package com.example.recola.property.data
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 @Entity(PropertyEntity.TABLE_NAME)
 data class PropertyEntity(
-    @PrimaryKey(autoGenerate = true) val id: Int,
+    @PrimaryKey(autoGenerate = true) val propertyId: Int,
 
     val addressLine1: String,
     val addressLine2: String?,

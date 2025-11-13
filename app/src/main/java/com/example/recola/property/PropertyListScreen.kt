@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.recola.R
+import com.example.recola.property.data.PropertyEntity
 import java.io.File
 
 @Composable
@@ -87,15 +88,16 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                         address = p.addressLine1 + ", " + p.addressLine2 + ", " + p.postcode,
                         description = p.notes.orEmpty(),
                         imagePath = p.imagePath.orEmpty(),
-                        onClick = { navController.navigate("properties/${p.id}") }
+                        onClick = { navController.navigate("properties/${p.propertyId}") }
                     )
                 }
             }
         }
         if (showAddDialog) {
             PropertyAddDialog({showAddDialog = false}, { newProperty ->
-                viewModel.insertProperty(PropertyEntity(
-                    id = 0,
+                viewModel.insertProperty(
+                    PropertyEntity(
+                    propertyId = 0,
                     addressLine1 = newProperty.addressLine1,
                     addressLine2 = newProperty.addressLine2,
                     postcode = newProperty.postcode,
