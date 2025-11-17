@@ -47,7 +47,9 @@ fun NavGraph(navController : NavHostController) {
 
         // Contact routes
         composable (BottomNavItem.Contact.route) {
-            ContactHistoryPage(navController)
+//            ContactHistoryPage(navController)
+            val pvm: PropertyViewModel = viewModel()
+            EmailRequestPage(navController, "", pvm)
         }
     }
 }

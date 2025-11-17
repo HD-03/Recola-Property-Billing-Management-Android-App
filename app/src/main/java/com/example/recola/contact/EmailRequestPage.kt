@@ -1,5 +1,9 @@
 package com.example.recola.contact
 
+import android.R
+import android.util.Log
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,16 +16,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,16 +40,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.recola.property.PropertyCard
+import com.example.recola.property.PropertyEntity
+import com.example.recola.property.PropertyViewModel
+import org.w3c.dom.Text
+import java.util.Properties
 
 
 @Composable
-fun EmailRequestPage(nav: NavController, billId: String) {
+fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: PropertyViewModel) {
     var tenantEmail by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var paymentMethod by remember { mutableStateOf("") }
     var dueDate by remember { mutableStateOf("") }
     var subject by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
+
+    val properties by propertyViewModel.propertiesList.collectAsState(initial = emptyList())
+    var selectedProperty by remember { mutableStateOf<PropertyEntity?>(null) }
 
     Column(
         modifier = Modifier
@@ -79,13 +98,29 @@ fun EmailRequestPage(nav: NavController, billId: String) {
             Column(Modifier.padding(16.dp)) {
                 Text("Recipient Info", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = tenantEmail,
-                    onValueChange = { tenantEmail = it },
-                    label = { Text("Tenant Email Address") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+//                OutlinedTextField(
+//                    value = tenantEmail,
+//                    onValueChange = { tenantEmail = it },
+//                    label = { Text("Tenant Email Address") },
+//                    modifier = Modifier.fillMaxWidth(),
+//                    singleLine = true
+//                )
+
+
+
+                // Select property
+                PropertyDropdown(
+                    properties = properties,
+                    selectedProperty = selectedProperty,
+                    onPropertySelected = { selectedProperty = it }
                 )
+
+//                properties.forEach { p ->
+//                    Column {
+//                            Text(p.addressLine1 + ", " + p.addressLine2 + ", " + p.postcode)
+//                    }
+//                }
+
 
                 Spacer(Modifier.height(16.dp))
 
@@ -149,6 +184,77 @@ fun EmailRequestPage(nav: NavController, billId: String) {
             Text("Send Email")
         }
     }
+}
+
+@Composable
+fun PropertyDropdown(
+    properties: List<PropertyEntity>,
+    selectedProperty: PropertyEntity?,
+    onPropertySelected: (PropertyEntity) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    val selectedText = formatPropertyAddress(selectedProperty)
+
+    Log.d("selected text","Selected text: $selectedText")
+    Box {
+        OutlinedTextField(
+            readOnly = true,
+            onValueChange = {},
+            value = selectedText,
+            label = { Text("Select Property") },
+            trailingIcon = {
+                IconButton(onClick = { expanded = !expanded }) {
+                    Icon(
+                        imageVector =
+                            if (expanded) Icons.Default.KeyboardArrowUp
+                            else Icons.Default.KeyboardArrowDown,
+                        contentDescription = null
+                    )
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = true }
+        )
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            for (property in properties) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            formatPropertyAddress(property)
+                        )
+                    },
+                    onClick = {
+                        onPropertySelected(property)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+
+}
+
+@Composable
+fun formatPropertyAddress(property: PropertyEntity?): String {
+    val text = if (property != null) {
+        "${property.addressLine1}, " +
+        (
+            if (!property.addressLine2.isNullOrBlank())
+                "${property.addressLine2}, "
+            else ""
+        ) +
+        property.postcode
+    }
+    else
+        ""
+    return text
 }
 
 @Composable
