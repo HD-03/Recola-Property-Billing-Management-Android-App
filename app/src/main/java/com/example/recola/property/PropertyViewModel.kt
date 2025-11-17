@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
 import com.example.recola.property.data.PropertyEntity
+import com.example.recola.property.relations.PropertyWithTenants
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 class PropertyViewModel(app: Application) : AndroidViewModel(app) {
@@ -34,5 +36,9 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
             propertyDAO.insert(property)
         }
         propertiesList = propertyDAO.getAll()
+    }
+
+    fun getPropertyWithTenants(propertyId: Int): Flow<PropertyWithTenants?> {
+        return propertyDAO.getPropertyWithTenants(propertyId)
     }
 }

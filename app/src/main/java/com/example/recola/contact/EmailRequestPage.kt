@@ -43,6 +43,9 @@ import androidx.navigation.NavController
 import com.example.recola.property.PropertyCard
 import com.example.recola.property.PropertyEntity
 import com.example.recola.property.PropertyViewModel
+import com.example.recola.property.relations.PropertyWithTenants
+import com.example.recola.tenant.TenantEntity
+import kotlinx.coroutines.flow.flowOf
 import org.w3c.dom.Text
 import java.util.Properties
 
@@ -58,6 +61,18 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
 
     val properties by propertyViewModel.propertiesList.collectAsState(initial = emptyList())
     var selectedProperty by remember { mutableStateOf<PropertyEntity?>(null) }
+    var selectedTenant by remember { mutableStateOf<TenantEntity?>(null) }
+
+    val sp = selectedProperty
+    val propertyWithTenantsFlow = remember(sp) {
+        if (sp != null)
+            propertyViewModel.getPropertyWithTenants(sp.id)
+        else
+            flowOf(null)
+    }
+    val propertyWithTenants by propertyWithTenantsFlow.collectAsState(initial = null)
+
+    val tenants = propertyWithTenants?.tenants ?: emptyList()
 
     Column(
         modifier = Modifier
@@ -106,8 +121,6 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
 //                    singleLine = true
 //                )
 
-
-
                 // Select property
                 PropertyDropdown(
                     properties = properties,
@@ -115,12 +128,14 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
                     onPropertySelected = { selectedProperty = it }
                 )
 
-//                properties.forEach { p ->
-//                    Column {
-//                            Text(p.addressLine1 + ", " + p.addressLine2 + ", " + p.postcode)
-//                    }
-//                }
+                Spacer(Modifier.height(16.dp))
 
+                // Select tenant
+                TenantDropdown(
+                    tenants = tenants,
+                    selectedTenant = selectedTenant,
+                    onTenantSelected = { selectedTenant = it }
+                )
 
                 Spacer(Modifier.height(16.dp))
 
@@ -196,7 +211,7 @@ fun PropertyDropdown(
 
     val selectedText = formatPropertyAddress(selectedProperty)
 
-    Log.d("selected text","Selected text: $selectedText")
+//    Log.d("selected text","Selected text: $selectedText")
     Box {
         OutlinedTextField(
             readOnly = true,
@@ -242,6 +257,61 @@ fun PropertyDropdown(
 }
 
 @Composable
+fun TenantDropdown(
+    tenants: List<TenantEntity>,
+    selectedTenant: TenantEntity?,
+    onTenantSelected: (TenantEntity) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    val selectedText = formatTenantAddress(selectedTenant)
+
+//    Log.d("selected text","Selected text: $selectedText")
+    Box {
+        OutlinedTextField(
+            readOnly = true,
+            onValueChange = {},
+            value = selectedText,
+            label = { Text("Select Tenant") },
+            trailingIcon = {
+                IconButton(onClick = { expanded = !expanded }) {
+                    Icon(
+                        imageVector =
+                            if (expanded) Icons.Default.KeyboardArrowUp
+                            else Icons.Default.KeyboardArrowDown,
+                        contentDescription = null
+                    )
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = true }
+        )
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            for (tenant in tenants) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            formatTenantAddress(tenant)
+                        )
+                    },
+                    onClick = {
+                        onTenantSelected(tenant)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+
+}
+
+@Composable
 fun formatPropertyAddress(property: PropertyEntity?): String {
     val text = if (property != null) {
         "${property.addressLine1}, " +
@@ -251,6 +321,15 @@ fun formatPropertyAddress(property: PropertyEntity?): String {
             else ""
         ) +
         property.postcode
+    }
+    else
+        ""
+    return text
+}
+
+fun formatTenantAddress(tenant: TenantEntity?): String {
+    val text = if (tenant != null) {
+        "${tenant.forename} ${tenant.surname}"
     }
     else
         ""
