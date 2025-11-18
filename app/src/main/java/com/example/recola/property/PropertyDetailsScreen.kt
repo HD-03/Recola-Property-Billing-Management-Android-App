@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -26,9 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.recola.property.data.PropertyEntity
 
 @Composable
-fun PropertyDetailsScreen(nav: NavController, propertyId: Int) {
+fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, nav: NavController) {
+    val propertyWithTenantsState = viewModel.propertyWithTenants.collectAsState(initial = null)
+    val property: PropertyEntity? = propertyWithTenantsState.value?.property
     val tenants = listOf("Alice Johnson", "Ben Smith", "Charlie Green")
     val bills = listOf("Electricity", "Water", "Internet")
     val suppliers = mapOf(
@@ -47,7 +51,7 @@ fun PropertyDetailsScreen(nav: NavController, propertyId: Int) {
             .verticalScroll(rememberScrollState())
     ) {
         Text(
-            "Tenants & Bills (Property $propertyId)",
+            "Tenants & Bills (Property ${property?.propertyId})",
             style = MaterialTheme.typography.titleLarge
         )
         Spacer(Modifier.height(16.dp))

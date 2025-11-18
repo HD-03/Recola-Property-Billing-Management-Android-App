@@ -1,7 +1,11 @@
 package com.example.recola.navigation
 
+import android.app.Application
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.NavHostController
@@ -9,6 +13,7 @@ import com.example.recola.contact.ContactHistoryPage
 import com.example.recola.property.PropertyListScreen
 import com.example.recola.bill.BillsScreen
 import com.example.recola.property.PropertyDetailsScreen
+import com.example.recola.property.PropertyDetailsViewModel
 import com.example.recola.property.PropertyViewModel
 import com.example.recola.supplier.SuppliersScreen
 import com.example.recola.setting.SettingsScreen
@@ -27,8 +32,14 @@ fun NavGraph(navController : NavHostController) {
             PropertyListScreen(vm, navController)
         }
         composable("properties/{propertyId}") { back ->
-            val id = back.arguments?.getInt("propertyId") ?: 0
-            PropertyDetailsScreen(navController, id)
+            val propertyId = back.arguments?.getString("propertyId") ?: "0"
+            val context = LocalContext.current
+            val vm: PropertyDetailsViewModel = viewModel(factory = viewModelFactory {
+                initializer {
+                    PropertyDetailsViewModel(context.applicationContext as Application, propertyId.toInt())
+                }
+            })
+            PropertyDetailsScreen(vm, navController)
         }
 
         // Bill routes
