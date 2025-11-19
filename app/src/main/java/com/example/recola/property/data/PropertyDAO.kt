@@ -6,6 +6,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.example.recola.property.data.relations.PropertySupplierCrossRef
 import com.example.recola.property.data.relations.PropertyWithSuppliers
+import com.example.recola.property.data.relations.PropertyWithSuppliersAndTenants
 import com.example.recola.property.data.relations.PropertyWithTenants
 import kotlinx.coroutines.flow.Flow
 
@@ -36,5 +37,5 @@ interface PropertyDAO {
 
     @Transaction
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
-    fun getPropertyWithSuppliersAndTenants(propertyId: Int): Flow<PropertyWithSuppliers?>
+    fun getPropertyWithSuppliersAndTenants(propertyId: Int): Flow<PropertyWithSuppliersAndTenants?>
 }
