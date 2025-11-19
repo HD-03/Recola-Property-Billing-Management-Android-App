@@ -5,6 +5,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.example.recola.property.data.relations.PropertySupplierCrossRef
+import com.example.recola.property.data.relations.PropertyWithSuppliers
 import com.example.recola.property.data.relations.PropertyWithTenants
 import kotlinx.coroutines.flow.Flow
 
@@ -28,4 +29,8 @@ interface PropertyDAO {
 
     @Insert
     suspend fun insertPropertySupplier(propertySupplier: PropertySupplierCrossRef)
+
+    @Transaction
+    @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME)
+    fun getPropertyWithSuppliers(): Flow<List<PropertyWithSuppliers?>>
 }
