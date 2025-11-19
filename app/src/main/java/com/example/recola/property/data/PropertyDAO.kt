@@ -31,6 +31,6 @@ interface PropertyDAO {
     suspend fun insertPropertySupplier(propertySupplier: PropertySupplierCrossRef)
 
     @Transaction
-    @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME)
-    fun getPropertyWithSuppliers(): Flow<List<PropertyWithSuppliers?>>
+    @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
+    fun getPropertyWithSuppliers(propertyId: Int): Flow<PropertyWithSuppliers?>
 }
