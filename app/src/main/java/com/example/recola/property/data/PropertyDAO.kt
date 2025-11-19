@@ -33,4 +33,8 @@ interface PropertyDAO {
     @Transaction
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun getPropertyWithSuppliers(propertyId: Int): Flow<PropertyWithSuppliers?>
+
+    @Transaction
+    @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
+    fun getPropertyWithSuppliersAndTenants(propertyId: Int): Flow<PropertyWithSuppliers?>
 }
