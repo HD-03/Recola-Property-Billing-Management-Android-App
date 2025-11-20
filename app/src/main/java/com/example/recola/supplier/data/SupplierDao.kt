@@ -1,31 +1,44 @@
 package com.example.recola.supplier.data
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.Query
-import androidx.room.Transaction
-import androidx.room.Update
+import androidx.room.*
+import com.example.recola.supplier.data.relations.SupplierWithUtility
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface SupplierDao {
-    @Insert
-    suspend fun insertSupplier(supplier: SupplierEntity)
+interface SupplierDAO {
 
-    @Update
-    suspend fun updateSupplier(supplier: SupplierEntity)
-
-    @Query("SELECT * FROM " + SupplierEntity.TABLE_NAME)
-    fun getAll(): Flow<List<SupplierEntity>>
-
-    @Insert
-    suspend fun insertUtilitySupplier(utilitySupplier: UtilitySupplierEntity)
-
+    //getting all suppliers with the utility
     @Transaction
-    @Query("SELECT * FROM " + UtilitySupplierEntity.TABLE_NAME + " WHERE utility = :utility")
-    fun getSuppliersByUtility(utility: Utility): Flow<List<UtilitySupplierEntity>>
+    @Query("SELECT * FROM Supplier")
+    fun getAllSuppliers(): Flow<List<SupplierWithUtility>>
 
+    //filtering by utility
     @Transaction
-    @Query("SELECT * FROM " + UtilitySupplierEntity.TABLE_NAME + " WHERE supplierId = :supplierId")
-    fun getUtilitiesBySupplier(supplierId: Int): Flow<List<UtilitySupplierEntity>>
+    @Query("""
+        SELECT * FROM Supplier 
+        INNER JOIN UtilitySupplier 
+        ON Supplier.supplierId = UtilitySupplier.supplierId
+        WHERE UtilitySupplier.utility = :utility
+    """)
+    fun getSuppliersByUtility(utility: Utility): Flow<List<SupplierWithUtility>>
+
+    // adding supplier
+    @Insert
+    suspend fun insertSupplier(supplier: SupplierEntity): Long
+
+    @Query("DELETE FROM Supplier WHERE supplierId = :id")
+    suspend fun deleteSupplier(id: Int)
+
+
+    // add supplier and the utility link
+    @Insert
+    suspend fun insertUtilityLink(link: UtilitySupplierEntity)
+
+    // updating the description and contact email
+    @Query("""
+        UPDATE Supplier 
+        SET notes = :notes, contactEmail = :contact
+        WHERE supplierId = :id
+    """)
+    suspend fun updateSupplierDetails(id: Int, notes: String, contact: String)
 }
