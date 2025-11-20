@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
 import kotlinx.coroutines.launch
 import com.example.recola.property.PropertyDAO
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class PropertiesViewModel(app: Application) : AndroidViewModel(app) {
     private val propertyDAO = ReColaDatabase.getDB(app).propertyDAO()
@@ -28,5 +30,16 @@ class PropertiesViewModel(app: Application) : AndroidViewModel(app) {
             propertyDAO.insert(newProperty)
         }
         propertiesList = propertyDAO.getAll()
+    }
+
+    fun getFilteredProperties(searchQuery: String?, selectedFilter: String): Flow<List<PropertyWithComputedBills>> {
+        return propertyDAO.getPropertiesWithComputedBills(searchQuery)
+            .map { list ->
+                when (selectedFilter) {
+                    "Has Outstanding Bills" -> list.filter { it.hasOutstandingBills }
+                    "Fully Paid" -> list.filter { !it.hasOutstandingBills }
+                    else -> list
+                }
+            }
     }
 }

@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.recola.R
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 
 @Composable
 fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavController) {
@@ -30,22 +33,9 @@ fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavControlle
 
     val properties by viewModel.propertiesList.collectAsState(initial = emptyList())
 
-    val propertiesList = propertyDAO.getAll()
-
-    val filteredProperties = properties.filter { p ->
-        val matchesSearch =
-            (p.addressLine1?.contains(searchQuery, ignoreCase = true) ?: false) ||
-                    (p.addressLine2?.contains(searchQuery, ignoreCase = true) ?: false)
-
-        val matchesFilter = when (selectedFilter) {
-            "All Properties" -> true
-            "Has Outstanding Bills" -> p.hasOutstandingBills == true
-            "Fully Paid" -> p.hasOutstandingBills == false
-            else -> true
-        }
-
-        matchesSearch && matchesFilter
-    }
+    val filteredProperties by viewModel
+        .getFilteredProperties(searchQuery, selectedFilter)
+        .collectAsState(initial = emptyList())
 
     Column(
         modifier = Modifier
