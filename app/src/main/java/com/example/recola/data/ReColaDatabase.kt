@@ -15,7 +15,7 @@ import com.example.recola.tenant.data.TenantEntity
 
 @Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, BillPaymentEntity::class, PropertySupplierCrossRef::class], version = 3, exportSchema = false)
 abstract class ReColaDatabase : RoomDatabase() {
-    abstract fun PropertyDAO(): PropertyDAO
+    abstract fun propertyDAO(): PropertyDAO
     companion object {
         private const val DB_NAME = "recola_db"
 

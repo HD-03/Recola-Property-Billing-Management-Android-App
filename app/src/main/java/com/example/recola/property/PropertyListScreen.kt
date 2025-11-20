@@ -30,22 +30,21 @@ fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavControlle
 
     val properties by viewModel.propertiesList.collectAsState(initial = emptyList())
 
-    val filteredProperties = properties.filter { p ->
+    val propertiesList = propertyDAO.getAll()
 
+    val filteredProperties = properties.filter { p ->
         val matchesSearch =
             (p.addressLine1?.contains(searchQuery, ignoreCase = true) ?: false) ||
                     (p.addressLine2?.contains(searchQuery, ignoreCase = true) ?: false)
 
-        """val matchesFilter = when (selectedFilter) {
+        val matchesFilter = when (selectedFilter) {
             "All Properties" -> true
             "Has Outstanding Bills" -> p.hasOutstandingBills == true
             "Fully Paid" -> p.hasOutstandingBills == false
             else -> true
-        }"""
+        }
 
-        val matchesFilter = true
-
-        matchesSearch && matchesFilter   // THIS must be the last line of the lambda
+        matchesSearch && matchesFilter
     }
 
     Column(
