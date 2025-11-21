@@ -7,38 +7,47 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface SupplierDAO {
 
-    //getting all suppliers with the utility
+    // Return all suppliers with utility
     @Transaction
-    @Query("SELECT * FROM Supplier")
+    @Query("SELECT * FROM ${SupplierEntity.TABLE_NAME}")
     fun getAllSuppliers(): Flow<List<SupplierWithUtility>>
 
-    //filtering by utility
+    // Return suppliers filtered by utility
     @Transaction
     @Query("""
-        SELECT * FROM Supplier 
-        INNER JOIN UtilitySupplier 
-        ON Supplier.supplierId = UtilitySupplier.supplierId
-        WHERE UtilitySupplier.utility = :utility
+        SELECT * FROM ${SupplierEntity.TABLE_NAME}
+        INNER JOIN ${UtilitySupplierEntity.TABLE_NAME}
+        ON ${SupplierEntity.TABLE_NAME}.supplierId = ${UtilitySupplierEntity.TABLE_NAME}.supplierId
+        WHERE ${UtilitySupplierEntity.TABLE_NAME}.utility = :utility
     """)
     fun getSuppliersByUtility(utility: Utility): Flow<List<SupplierWithUtility>>
 
-    // adding supplier
+    // Insert supplier
     @Insert
     suspend fun insertSupplier(supplier: SupplierEntity): Long
 
-    @Query("DELETE FROM Supplier WHERE supplierId = :id")
-    suspend fun deleteSupplier(id: Int)
-
-
-    // add supplier and the utility link
+    // Insert utility link
     @Insert
     suspend fun insertUtilityLink(link: UtilitySupplierEntity)
 
-    // updating the description and contact email
+    // Delete supplier by ID
+    @Query("DELETE FROM ${SupplierEntity.TABLE_NAME} WHERE supplierId = :id")
+    suspend fun deleteSupplier(id: Int)
+
+    // Delete all utility links for a supplier
+    @Query("DELETE FROM ${UtilitySupplierEntity.TABLE_NAME} WHERE supplierId = :supplierId")
+    suspend fun deleteUtilityLinksForSupplier(supplierId: Int)
+
+    // Update supplier details
     @Query("""
-        UPDATE Supplier 
+        UPDATE ${SupplierEntity.TABLE_NAME}
         SET notes = :notes, contactEmail = :contact
         WHERE supplierId = :id
     """)
     suspend fun updateSupplierDetails(id: Int, notes: String, contact: String)
+
+    // Get utilities for a supplier
+    @Transaction
+    @Query("SELECT * FROM ${UtilitySupplierEntity.TABLE_NAME} WHERE supplierId = :supplierId")
+    fun getUtilitiesBySupplier(supplierId: Int): Flow<List<UtilitySupplierEntity>>
 }
