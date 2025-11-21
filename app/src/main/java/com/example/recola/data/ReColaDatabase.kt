@@ -66,6 +66,15 @@ abstract class ReColaDatabase : RoomDatabase() {
                             propertyDao.insert(property)
                         }
 
+                        val tenantDao = getDB(context).TenantDao()
+                        val tenants = listOf(
+                            TenantEntity(0, 1, "Bob", "Smith", "bob.smith@email.com", ""),
+                            TenantEntity(1, 1, "Lisa", "Smith", "lisa.smith@email.com", "")
+                        )
+                        for (tenant in tenants) {
+                            tenantDao.insert(tenant)
+                        }
+
                         val propertySupplierRefs = listOf(
                             PropertySupplierCrossRef(1, 1),
                             PropertySupplierCrossRef(1, 2),
