@@ -1,4 +1,4 @@
-package com.example.recola
+package com.example.recola.contact
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer

@@ -4,19 +4,82 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import android.content.Context
-import com.example.recola.property.PropertyEntity
-import com.example.recola.property.PropertyDAO
-import com.example.recola.tenant.TenantEntity
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.recola.bill.data.BillEntity
+import com.example.recola.bill.data.BillPaymentEntity
+import com.example.recola.property.data.PropertyEntity
+import com.example.recola.property.data.PropertyDAO
+import com.example.recola.property.data.relations.PropertySupplierCrossRef
+import com.example.recola.supplier.data.SupplierDao
+import com.example.recola.supplier.data.SupplierEntity
+import com.example.recola.supplier.data.Utility
+import com.example.recola.supplier.data.UtilitySupplierEntity
+import com.example.recola.tenant.data.TenantDao
+import com.example.recola.tenant.data.TenantEntity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
-@Database(entities = [PropertyEntity::class, TenantEntity::class], version = 2, exportSchema = false)
+@Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, BillPaymentEntity::class, PropertySupplierCrossRef::class], version = 4, exportSchema = false)
 abstract class ReColaDatabase : RoomDatabase() {
     abstract fun PropertyDAO(): PropertyDAO
+    abstract fun TenantDao(): TenantDao
+    abstract fun SupplierDao(): SupplierDao
     companion object {
         private const val DB_NAME = "recola_db"
 
-        private fun buildDatabase(context: Context) = Room.databaseBuilder( context, ReColaDatabase::class.java, DB_NAME).fallbackToDestructiveMigration().build()
+        private fun buildDatabase(context: Context) = Room.databaseBuilder( context, ReColaDatabase::class.java, DB_NAME).fallbackToDestructiveMigration().addCallback(seedDatabaseCallback(context)).build()
 
         @Volatile private var thisDB: ReColaDatabase? = null
+
+        private fun seedDatabaseCallback(context: Context) : Callback {
+            return object : Callback() {
+                override fun onCreate(db: SupportSQLiteDatabase) {
+                    super.onCreate(db)
+                    CoroutineScope(Dispatchers.IO).launch {
+                        val supplierDao = getDB(context).SupplierDao()
+                        val suppliers = listOf(
+                            SupplierEntity(0, "Electricity Co", null),
+                            SupplierEntity(0, "Water Works", null),
+                            SupplierEntity(0, "Gas Corp", null)
+                        )
+                        for (supplier in suppliers) {
+                            supplierDao.insertSupplier(supplier)
+                        }
+
+                        val utilitySuppliers = listOf(
+                            UtilitySupplierEntity(0, Utility.Electric, 1),
+                            UtilitySupplierEntity(0, Utility.Water, 2),
+                            UtilitySupplierEntity(0, Utility.Gas, 3)
+                        )
+
+                        for (utilitySupplier in utilitySuppliers) {
+                            supplierDao.insertUtilitySupplier(utilitySupplier)
+                        }
+
+                        val propertyDao = getDB(context).PropertyDAO()
+                        val properties = listOf(
+                            PropertyEntity(0, "10 Downing St", "London", "SW1A 2AA", null, null),
+                            PropertyEntity(0, "1600 Pennsylvania Ave", "Washington", "20500", null, null)
+                        )
+                        for (property in properties) {
+                            propertyDao.insert(property)
+                        }
+
+                        val propertySupplierRefs = listOf(
+                            PropertySupplierCrossRef(1, 1),
+                            PropertySupplierCrossRef(1, 2),
+                            PropertySupplierCrossRef(2, 1),
+                            PropertySupplierCrossRef(2, 3)
+                        )
+
+                        for (ref in propertySupplierRefs) {
+                            propertyDao.insertPropertySupplier(ref)
+                        }
+                    }
+                }
+            }
+        }
 
         fun getDB(context: Context): ReColaDatabase = thisDB ?: synchronized(this) {
             thisDB ?: buildDatabase(context).also {thisDB = it}
