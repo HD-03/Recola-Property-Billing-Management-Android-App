@@ -40,6 +40,6 @@ interface PropertyDAO {
     fun getPropertyWithSuppliersAndTenants(propertyId: Int): Flow<PropertyWithSuppliersAndTenants?>
 
     //Geolocation
-    @Query("UPDATE ${PropertyEntity.TABLE_NAME} SET latitude = :lat, longitude = :lng WHERE propertyId = :id")
-    suspend fun updateCoordinates(lat: Double?, lng: Double?, id: Long,)
+    @Query("UPDATE ${PropertyEntity.TABLE_NAME} SET latitude = :lat, longitude = :lng WHERE propertyId = :propertyId")
+    suspend fun updateCoordinates(propertyId: Long ,lat: Double?, lng: Double?)
 }

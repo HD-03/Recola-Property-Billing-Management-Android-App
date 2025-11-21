@@ -73,7 +73,7 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
 
                 // Update DB on coroutine
                 viewModelScope.launch {
-                    propertyDAO.updateCoordinates(lat, lng, propertyId)
+                    propertyDAO.updateCoordinates(propertyId, lat, lng)
                 }
             }
 
