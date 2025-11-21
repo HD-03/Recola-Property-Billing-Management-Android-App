@@ -7,7 +7,6 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.example.recola.tenant.data.relations.TenantWithProperty
 import kotlinx.coroutines.flow.Flow
-
 @Dao
 interface TenantDao {
     @Insert
@@ -18,4 +17,8 @@ interface TenantDao {
 
     @Query("SELECT * FROM " + TenantEntity.TABLE_NAME)
     fun getAll(): Flow<List<TenantEntity>>
+
+    @Query("SELECT * FROM " + TenantEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
+    fun getTenantsForProperty(propertyId: Int): Flow<List<TenantEntity>>
+
 }
