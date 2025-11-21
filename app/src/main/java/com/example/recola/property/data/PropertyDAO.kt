@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface PropertyDAO {
     @Insert
-    suspend fun insert(property: PropertyEntity)
+    suspend fun insert(property: PropertyEntity): Long
 
     @Update
     suspend fun update(property: PropertyEntity): Int
@@ -38,4 +38,8 @@ interface PropertyDAO {
     @Transaction
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun getPropertyWithSuppliersAndTenants(propertyId: Int): Flow<PropertyWithSuppliersAndTenants?>
+
+    //Geolocation
+    @Query("UPDATE ${PropertyEntity.TABLE_NAME} SET latitude = :lat, longitude = :lng WHERE propertyId = :id")
+    suspend fun updateCoordinates(lat: Double?, lng: Double?, id: Long,)
 }

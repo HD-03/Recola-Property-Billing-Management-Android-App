@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -94,26 +95,35 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
             }
         }
         if (showAddDialog) {
-            PropertyAddDialog({showAddDialog = false}, { newProperty ->
-                viewModel.insertProperty(
-                    PropertyEntity(
-                    propertyId = 0,
-                    addressLine1 = newProperty.addressLine1,
-                    addressLine2 = newProperty.addressLine2,
-                    postcode = newProperty.postcode,
-                    notes = newProperty.notes,
-                    imagePath = newProperty.imageUri?.let { uri ->
-                        saveImagePath(
-                            context = navController.context,
-                            uri = uri
+            PropertyAddDialog(
+                viewModel = viewModel,
+                onDismissRequest = { showAddDialog = false },
+                onSubmit = { newProperty ->
+                    viewModel.insertProperty(
+                        PropertyEntity(
+                            propertyId = 0,
+                            addressLine1 = newProperty.addressLine1,
+                            addressLine2 = newProperty.addressLine2,
+                            postcode = newProperty.postcode,
+                            notes = newProperty.notes,
+                            imagePath = newProperty.imageUri?.let { uri ->
+                                saveImagePath(
+                                    context = navController.context,
+                                    uri = uri
+                                )
+                            },
+                            latitude = null,
+                            longitude = null
                         )
-                    }
-                ))
-                showAddDialog = false
-            })
+                    )
+                    showAddDialog = false
+                }
+            )
         }
+
     }
 }
+
 
 @Composable
 fun PropertyCard(
