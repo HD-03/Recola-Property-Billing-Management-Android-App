@@ -13,7 +13,7 @@ import com.example.recola.property.PropertyDetailsScreen
 import com.example.recola.property.PropertyViewModel
 import com.example.recola.supplier.SuppliersScreen
 import com.example.recola.setting.SettingsScreen
-import com.example.recola.tenant.data.TenantViewModel
+import com.example.recola.tenant.TenantViewModel
 
 
 @Composable

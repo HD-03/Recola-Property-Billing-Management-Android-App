@@ -45,7 +45,7 @@ import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.PropertyViewModel
 import com.example.recola.property.data.relations.PropertyWithTenants
 import com.example.recola.tenant.data.TenantEntity
-import com.example.recola.tenant.data.TenantViewModel
+import com.example.recola.tenant.TenantViewModel
 import kotlinx.coroutines.flow.flowOf
 import org.w3c.dom.Text
 import java.util.Properties
