@@ -13,6 +13,7 @@ import com.example.recola.property.PropertyDetailsScreen
 import com.example.recola.property.PropertyViewModel
 import com.example.recola.supplier.SuppliersScreen
 import com.example.recola.setting.SettingsScreen
+import com.example.recola.tenant.data.TenantViewModel
 
 
 @Composable
@@ -50,7 +51,8 @@ fun NavGraph(navController : NavHostController) {
         composable (BottomNavItem.Contact.route) {
 //            ContactHistoryPage(navController)
             val pvm: PropertyViewModel = viewModel()
-            EmailRequestPage(navController, "", pvm)
+            val tvm: TenantViewModel = viewModel()
+            EmailRequestPage(navController, "", pvm, tvm)
         }
     }
 }

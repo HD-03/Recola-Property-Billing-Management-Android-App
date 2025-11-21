@@ -45,13 +45,14 @@ import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.PropertyViewModel
 import com.example.recola.property.data.relations.PropertyWithTenants
 import com.example.recola.tenant.data.TenantEntity
+import com.example.recola.tenant.data.TenantViewModel
 import kotlinx.coroutines.flow.flowOf
 import org.w3c.dom.Text
 import java.util.Properties
 
 
 @Composable
-fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: PropertyViewModel) {
+fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: PropertyViewModel, tenantViewModel: TenantViewModel) {
     var tenantEmail by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var paymentMethod by remember { mutableStateOf("") }
@@ -60,19 +61,36 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
     var message by remember { mutableStateOf("") }
 
     val properties by propertyViewModel.propertiesList.collectAsState(initial = emptyList())
+
     var selectedProperty by remember { mutableStateOf<PropertyEntity?>(null) }
     var selectedTenant by remember { mutableStateOf<TenantEntity?>(null) }
 
-    val sp = selectedProperty
-    val propertyWithTenantsFlow = remember(sp) {
-        if (sp != null)
-            propertyViewModel.getPropertyWithTenants(sp.propertyId)
-        else
-            flowOf(null)
+    val tenantsFlow = remember(selectedProperty) {
+        selectedProperty?.let { tenantViewModel.getTenantsForProperty(it.propertyId) }
+            ?: flowOf(emptyList())   // fallback if no property chosen
     }
-    val propertyWithTenants by propertyWithTenantsFlow.collectAsState(initial = null)
 
-    val tenants = propertyWithTenants?.tenants ?: emptyList()
+    val propertyTenants by (
+            if (selectedProperty != null) {
+                tenantViewModel.getTenantsForProperty(selectedProperty!!.propertyId)
+            } else {
+                flowOf(emptyList())
+            }
+            ).collectAsState(initial = emptyList())
+//    val propertyTenants by tenantsFlow.collectAsState(initial = emptyList())
+
+//    val sp = selectedProperty
+//    val propertyWithTenantsFlow = remember(sp) {
+//        if (sp != null)
+//            propertyViewModel.getPropertyWithTenants(sp.propertyId)
+//        else
+//            flowOf(null)
+//    }
+//    val propertyWithTenants by propertyWithTenantsFlow.collectAsState(initial = null)
+//
+//    val tenants = propertyWithTenants?.tenants ?: emptyList()
+
+
 
     Column(
         modifier = Modifier
@@ -132,7 +150,7 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
 
                 // Select tenant
                 TenantDropdown(
-                    tenants = tenants,
+                    tenants = propertyTenants,
                     selectedTenant = selectedTenant,
                     onTenantSelected = { selectedTenant = it }
                 )
