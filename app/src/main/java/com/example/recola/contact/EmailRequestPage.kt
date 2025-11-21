@@ -41,10 +41,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.recola.property.PropertyCard
-import com.example.recola.property.PropertyEntity
+import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.PropertyViewModel
-import com.example.recola.property.relations.PropertyWithTenants
-import com.example.recola.tenant.TenantEntity
+import com.example.recola.property.data.relations.PropertyWithTenants
+import com.example.recola.tenant.data.TenantEntity
 import kotlinx.coroutines.flow.flowOf
 import org.w3c.dom.Text
 import java.util.Properties
@@ -66,7 +66,7 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
     val sp = selectedProperty
     val propertyWithTenantsFlow = remember(sp) {
         if (sp != null)
-            propertyViewModel.getPropertyWithTenants(sp.id)
+            propertyViewModel.getPropertyWithTenants(sp.propertyId)
         else
             flowOf(null)
     }

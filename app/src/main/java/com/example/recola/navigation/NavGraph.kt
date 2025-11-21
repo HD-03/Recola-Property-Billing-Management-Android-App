@@ -8,6 +8,7 @@ import androidx.navigation.NavHostController
 import com.example.recola.contact.ContactHistoryPage
 import com.example.recola.property.PropertyListScreen
 import com.example.recola.bill.BillsScreen
+import com.example.recola.contact.EmailRequestPage
 import com.example.recola.property.PropertyDetailsScreen
 import com.example.recola.property.PropertyViewModel
 import com.example.recola.supplier.SuppliersScreen

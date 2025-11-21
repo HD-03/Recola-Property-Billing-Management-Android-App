@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
 import com.example.recola.property.data.PropertyEntity
-import com.example.recola.property.relations.PropertyWithTenants
+import com.example.recola.property.data.relations.PropertyWithTenants
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
