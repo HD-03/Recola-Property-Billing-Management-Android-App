@@ -7,8 +7,8 @@ import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.recola.bill.data.BillEntity
 import com.example.recola.bill.data.BillPaymentEntity
-import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.data.PropertyDAO
+import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.data.relations.PropertySupplierCrossRef
 import com.example.recola.supplier.data.SupplierDao
 import com.example.recola.supplier.data.SupplierEntity
@@ -59,8 +59,8 @@ abstract class ReColaDatabase : RoomDatabase() {
 
                         val propertyDao = getDB(context).PropertyDAO()
                         val properties = listOf(
-                            PropertyEntity(0, "10 Downing St", "London", "SW1A 2AA", null, null),
-                            PropertyEntity(0, "1600 Pennsylvania Ave", "Washington", "20500", null, null)
+                            PropertyEntity(0, "10 Downing St", "London", "SW1A 2AA", null, null, null, null),
+                            PropertyEntity(0, "1600 Pennsylvania Ave", "Washington", "20500", null, null, null, null)
                         )
                         for (property in properties) {
                             propertyDao.insert(property)

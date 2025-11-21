@@ -20,16 +20,22 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun PropertyAddDialog(onDismissRequest: () -> Unit, onSubmit: (newProperty: PropertyInputState) -> Unit) {
+fun PropertyAddDialog(viewModel: PropertyViewModel,
+                      onDismissRequest: () -> Unit,
+                      onSubmit: (newProperty: PropertyInputState) -> Unit) {
     Dialog(onDismissRequest = { onDismissRequest() }) {
         Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -55,13 +61,14 @@ fun PropertyAddDialog(onDismissRequest: () -> Unit, onSubmit: (newProperty: Prop
                 )
                 val notesState = rememberTextFieldState()
                 OutlinedTextField(
-                    state = rememberTextFieldState(),
+                    state = notesState,
                     placeholder = { Text("Additional notes...") },
                     label = { Text("Notes") },
                     lineLimits = TextFieldLineLimits.MultiLine(4)
                 )
                 val imageUri = rememberSaveable { mutableStateOf<Uri?>(null) }
                 ImagePicker(onImagePicked = { uri -> imageUri.value = uri })
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -75,7 +82,9 @@ fun PropertyAddDialog(onDismissRequest: () -> Unit, onSubmit: (newProperty: Prop
                                 addressLine2 = addressLine2State.text.toString(),
                                 postcode = postcodeState.text.toString(),
                                 notes = notesState.text.toString(),
-                                imageUri = imageUri.value
+                                imageUri = imageUri.value,
+                                latitude = null,
+                                longitude = null
                             )
                         )
                         onDismissRequest()
@@ -109,5 +118,7 @@ data class PropertyInputState(
     val addressLine2: String = "",
     val postcode: String = "",
     val notes: String = "",
-    val imageUri: Uri? = null
+    val imageUri: Uri? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )
