@@ -1,7 +1,5 @@
 package com.example.recola.contact
 
-import android.R
-import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +22,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,19 +37,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.recola.property.PropertyCard
+import com.example.recola.bill.BillViewModel
+import com.example.recola.bill.data.BillEntity
 import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.PropertyViewModel
-import com.example.recola.property.data.relations.PropertyWithTenants
 import com.example.recola.tenant.data.TenantEntity
 import com.example.recola.tenant.TenantViewModel
 import kotlinx.coroutines.flow.flowOf
-import org.w3c.dom.Text
-import java.util.Properties
 
 
 @Composable
-fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: PropertyViewModel, tenantViewModel: TenantViewModel) {
+fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: PropertyViewModel, tenantViewModel: TenantViewModel, billViewModel: BillViewModel) {
     var tenantEmail by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var paymentMethod by remember { mutableStateOf("") }
@@ -64,11 +59,7 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
 
     var selectedProperty by remember { mutableStateOf<PropertyEntity?>(null) }
     var selectedTenant by remember { mutableStateOf<TenantEntity?>(null) }
-
-    val tenantsFlow = remember(selectedProperty) {
-        selectedProperty?.let { tenantViewModel.getTenantsForProperty(it.propertyId) }
-            ?: flowOf(emptyList())   // fallback if no property chosen
-    }
+    var selectedBill by remember { mutableStateOf<BillEntity?>(null)}
 
     val propertyTenants by (
             if (selectedProperty != null) {
@@ -77,20 +68,14 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
                 flowOf(emptyList())
             }
             ).collectAsState(initial = emptyList())
-//    val propertyTenants by tenantsFlow.collectAsState(initial = emptyList())
 
-//    val sp = selectedProperty
-//    val propertyWithTenantsFlow = remember(sp) {
-//        if (sp != null)
-//            propertyViewModel.getPropertyWithTenants(sp.propertyId)
-//        else
-//            flowOf(null)
-//    }
-//    val propertyWithTenants by propertyWithTenantsFlow.collectAsState(initial = null)
-//
-//    val tenants = propertyWithTenants?.tenants ?: emptyList()
-
-
+    val tenantBills by (
+            if (selectedTenant != null) {
+                billViewModel.getBillsForTenant(selectedTenant!!.tenantId)
+            } else {
+                flowOf(emptyList())
+            }
+            ).collectAsState(initial = emptyList())
 
     Column(
         modifier = Modifier
@@ -146,6 +131,7 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
                     onPropertySelected = {
                         selectedProperty = it
                         selectedTenant = null
+                        selectedBill = null
                     }
                 )
 
@@ -155,7 +141,19 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
                 TenantDropdown(
                     tenants = propertyTenants,
                     selectedTenant = selectedTenant,
-                    onTenantSelected = { selectedTenant = it }
+                    onTenantSelected = {
+                        selectedTenant = it
+                        selectedBill = null
+                    }
+                )
+
+                Spacer(Modifier.height(16.dp))
+
+                // Select bill
+                BillDropdown(
+                    bills = tenantBills,
+                    selectedBill = selectedBill,
+                    onBillSelected = { selectedBill = it}
                 )
 
                 Spacer(Modifier.height(16.dp))
@@ -285,7 +283,7 @@ fun TenantDropdown(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    val selectedText = formatTenantAddress(selectedTenant)
+    val selectedText = formatTenantText(selectedTenant)
 
 //    Log.d("selected text","Selected text: $selectedText")
     Box {
@@ -318,7 +316,7 @@ fun TenantDropdown(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            formatTenantAddress(tenant)
+                            formatTenantText(tenant)
                         )
                     },
                     onClick = {
@@ -331,6 +329,55 @@ fun TenantDropdown(
     }
 
 }
+
+@Composable
+fun BillDropdown(
+    bills: List<BillEntity>,
+    selectedBill: BillEntity?,
+    onBillSelected: (BillEntity) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    val selectedText = formatBillText(selectedBill)
+
+    Box {
+        OutlinedTextField(
+            readOnly = true,
+            value = selectedText,
+            onValueChange = {},
+            label = { Text("Select Bill") },
+            trailingIcon = {
+                IconButton(onClick = { expanded = !expanded }) {
+                    Icon(
+                        imageVector = if (expanded) Icons.Default.KeyboardArrowUp
+                        else Icons.Default.KeyboardArrowDown,
+                        contentDescription = null
+                    )
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expanded = true }
+        )
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            for (bill in bills) {
+                DropdownMenuItem(
+                    text = { Text(formatBillText(bill)) },
+                    onClick = {
+                        onBillSelected(bill)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
 
 @Composable
 fun formatPropertyAddress(property: PropertyEntity?): String {
@@ -348,7 +395,7 @@ fun formatPropertyAddress(property: PropertyEntity?): String {
     return text
 }
 
-fun formatTenantAddress(tenant: TenantEntity?): String {
+fun formatTenantText(tenant: TenantEntity?): String {
     val text = if (tenant != null) {
         "${tenant.forename} ${tenant.surname}"
     }
@@ -356,6 +403,15 @@ fun formatTenantAddress(tenant: TenantEntity?): String {
         ""
     return text
 }
+
+fun formatBillText(bill: BillEntity?): String {
+    val text = if (bill != null) {
+        "Bill #${bill.billId} • £${bill.amount} • ${bill.utility}"
+    } else
+        ""
+    return text
+}
+
 
 @Composable
 fun ContactHistoryPage(nav: NavController) {
