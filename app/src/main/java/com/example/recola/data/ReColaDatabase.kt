@@ -10,7 +10,7 @@ import com.example.recola.bill.data.BillPaymentEntity
 import com.example.recola.property.data.PropertyDAO
 import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.data.relations.PropertySupplierCrossRef
-import com.example.recola.supplier.data.SupplierDao
+import com.example.recola.supplier.data.SupplierDAO
 import com.example.recola.supplier.data.SupplierEntity
 import com.example.recola.supplier.data.Utility
 import com.example.recola.supplier.data.UtilitySupplierEntity
@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 abstract class ReColaDatabase : RoomDatabase() {
     abstract fun PropertyDAO(): PropertyDAO
     abstract fun TenantDao(): TenantDao
-    abstract fun SupplierDao(): SupplierDao
+    abstract fun SupplierDAO(): SupplierDAO
     companion object {
         private const val DB_NAME = "recola_db"
 
@@ -37,11 +37,11 @@ abstract class ReColaDatabase : RoomDatabase() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     CoroutineScope(Dispatchers.IO).launch {
-                        val supplierDao = getDB(context).SupplierDao()
+                        val supplierDao = getDB(context).SupplierDAO()
                         val suppliers = listOf(
-                            SupplierEntity(0, "Electricity Co", null),
-                            SupplierEntity(0, "Water Works", null),
-                            SupplierEntity(0, "Gas Corp", null)
+                            SupplierEntity(0, "Electricity Co", "electric", "contact@electric.com"),
+                            SupplierEntity(0, "Water Works", "water", "contact@water.com"),
+                            SupplierEntity(0, "Gas Corp", "gas", "contact@gas.com")
                         )
                         for (supplier in suppliers) {
                             supplierDao.insertSupplier(supplier)
@@ -54,7 +54,7 @@ abstract class ReColaDatabase : RoomDatabase() {
                         )
 
                         for (utilitySupplier in utilitySuppliers) {
-                            supplierDao.insertUtilitySupplier(utilitySupplier)
+                            supplierDao.insertUtilityLink(utilitySupplier)
                         }
 
                         val propertyDao = getDB(context).PropertyDAO()

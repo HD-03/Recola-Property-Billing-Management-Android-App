@@ -25,40 +25,36 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.recola.supplier.data.Utility
+import android.util.Patterns
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SuppliersScreen(navController: NavController) {
-    data class Supplier(
-        val id: Int,
-        val name: String,
-        val utility: String,
-        var description: String,
-        var contact: String
-    )
+fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) {
 
-    val suppliers = remember {
-        mutableStateListOf(
-            Supplier(1, "Sheffield Power Co.", "Electricity", "Provides domestic and commercial electricity services.", "support@sheffieldpower.co.uk"),
-            Supplier(2, "Yorkshire Water", "Water", "Responsible for clean and wastewater management in the region.", "info@yorkshirewater.com"),
-            Supplier(3, "BT Broadband", "Internet", "Provides broadband and digital phone connections.", "help@bt.com"),
-            Supplier(4, "EcoHeat Ltd.", "Gas", "Specializes in sustainable heating solutions.", "hello@ecoheat.co.uk")
-        )
-    }
+    val suppliers by viewModel.suppliers.collectAsState()
+    val filter by viewModel.currentFilter.collectAsState()
 
-    var selectedUtility by remember { mutableStateOf("All") }
     var expandedFilter by remember { mutableStateOf(false) }
 
-    val filteredSuppliers =
-        if (selectedUtility == "All") suppliers else suppliers.filter { it.utility == selectedUtility }
+    var newName by remember { mutableStateOf("") }
+    var newNotes by remember { mutableStateOf("") }
+    var newEmail by remember { mutableStateOf("") }
+    var newUtility by remember { mutableStateOf(Utility.Gas) }
+    var addUtilityMenuExpanded by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -66,6 +62,7 @@ fun SuppliersScreen(navController: NavController) {
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
+
         Text("Suppliers", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(16.dp))
 
@@ -74,13 +71,15 @@ fun SuppliersScreen(navController: NavController) {
             onExpandedChange = { expandedFilter = !expandedFilter }
         ) {
             OutlinedTextField(
-                value = selectedUtility,
+                value = filter?.name ?: "All",
                 onValueChange = {},
                 readOnly = true,
                 label = { Text("Filter by Utility") },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedFilter) },
+                trailingIcon = {
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedFilter)
+                },
                 modifier = Modifier
-                    .menuAnchor()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                     .fillMaxWidth()
             )
 
@@ -88,11 +87,19 @@ fun SuppliersScreen(navController: NavController) {
                 expanded = expandedFilter,
                 onDismissRequest = { expandedFilter = false }
             ) {
-                listOf("All", "Electricity", "Water", "Internet", "Gas").forEach { option ->
+                DropdownMenuItem(
+                    text = { Text("All") },
+                    onClick = {
+                        viewModel.setFilter(null)
+                        expandedFilter = false
+                    }
+                )
+
+                Utility.entries.forEach { option ->
                     DropdownMenuItem(
-                        text = { Text(option) },
+                        text = { Text(option.name) },
                         onClick = {
-                            selectedUtility = option
+                            viewModel.setFilter(option)
                             expandedFilter = false
                         }
                     )
@@ -102,69 +109,181 @@ fun SuppliersScreen(navController: NavController) {
 
         Spacer(Modifier.height(16.dp))
 
-        filteredSuppliers.forEachIndexed { index, supplier ->
-            var expanded by remember { mutableStateOf(false) }
-            var editedDescription by remember { mutableStateOf(supplier.description) }
-            var editedContact by remember { mutableStateOf(supplier.contact) }
 
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp)
-                    .animateContentSize()
-                    .clickable { expanded = !expanded },
-                shape = RoundedCornerShape(12.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-            ) {
-                Column(Modifier.padding(16.dp)) {
-                    Text(
-                        text = supplier.name,
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "Utility: ${supplier.utility}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+        suppliers.forEach { supplierWithUtility ->
+            key(supplierWithUtility.supplier.supplierId) {
 
-                    if (expanded) {
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedTextField(
-                            value = editedDescription,
-                            onValueChange = { editedDescription = it },
-                            label = { Text("Description") },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedTextField(
-                            value = editedContact,
-                            onValueChange = { editedContact = it },
-                            label = { Text("Contact Email") },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                val supplier = supplierWithUtility.supplier
+                val utilityText = supplierWithUtility.utilityLink?.utility?.name ?: "Unknown"
 
-                        Spacer(Modifier.height(8.dp))
+                var expanded by remember { mutableStateOf(false) }
+                var editedDescription by remember { mutableStateOf(supplier.notes) }
+                var editedContact by remember { mutableStateOf(supplier.contactEmail) }
+
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp)
+                        .animateContentSize()
+                        .clickable { expanded = !expanded },
+                    shape = RoundedCornerShape(12.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+
                         Row(
-                            horizontalArrangement = Arrangement.End,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Button(
-                                onClick = {
-                                    suppliers[index] = suppliers[index].copy(
-                                        description = editedDescription,
-                                        contact = editedContact
-                                    )
-                                    expanded = false
+                            Text(
+                                text = supplier.name,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+
+                            androidx.compose.material3.Icon(
+                                imageVector = Icons.Filled.Delete,
+                                contentDescription = "Delete Supplier",
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.clickable {
+                                    viewModel.deleteSupplier(supplier.supplierId)
                                 }
+                            )
+                        }
+
+                        Spacer(Modifier.height(4.dp))
+
+                        Text(
+                            text = "Utility: $utilityText",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+
+                        if (expanded) {
+
+                            Spacer(Modifier.height(8.dp))
+
+                            OutlinedTextField(
+                                value = editedDescription,
+                                onValueChange = { editedDescription = it },
+                                label = { Text("Description") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Spacer(Modifier.height(8.dp))
+
+                            OutlinedTextField(
+                                value = editedContact,
+                                onValueChange = { editedContact = it },
+                                label = { Text("Contact Email") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Spacer(Modifier.height(8.dp))
+
+                            Row(
+                                horizontalArrangement = Arrangement.End,
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Save")
+                                Button(
+                                    onClick = {
+                                        viewModel.updateSupplierDetails(
+                                            id = supplier.supplierId,
+                                            notes = editedDescription,
+                                            contactEmail = editedContact
+                                        )
+                                        expanded = false
+                                    }
+                                ) {
+                                    Text("Save")
+                                }
                             }
                         }
                     }
                 }
             }
         }
+
+
+
+        Spacer(Modifier.height(24.dp))
+        Text("Add New Supplier", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = newName,
+            onValueChange = { newName = it },
+            label = { Text("Name") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = newNotes,
+            onValueChange = { newNotes = it },
+            label = { Text("Description") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = newEmail,
+            onValueChange = { newEmail = it },
+            label = { Text("Contact Email") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+
+        ExposedDropdownMenuBox(
+            expanded = addUtilityMenuExpanded,
+            onExpandedChange = { addUtilityMenuExpanded = !addUtilityMenuExpanded }
+        ) {
+            OutlinedTextField(
+                value = newUtility.name,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Utility") },
+                trailingIcon = {
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = addUtilityMenuExpanded)
+                },
+                modifier = Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth()
+            )
+
+            ExposedDropdownMenu(
+                expanded = addUtilityMenuExpanded,
+                onDismissRequest = { addUtilityMenuExpanded = false }
+            ) {
+                Utility.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(option.name) },
+                        onClick = {
+                            newUtility = option
+                            addUtilityMenuExpanded = false
+                        }
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        val emailIsValid = Patterns.EMAIL_ADDRESS.matcher(newEmail).matches()
+
+        Button(
+            onClick = {
+                if (emailIsValid) {
+                    viewModel.addSupplier(newName, newNotes, newEmail, newUtility)
+                    newName = ""
+                    newNotes = ""
+                    newEmail = ""
+                }
+            }
+        ) {
+            Text("Add Supplier")
+        }
+
+
+        Spacer(Modifier.height(30.dp))
     }
 }
-
