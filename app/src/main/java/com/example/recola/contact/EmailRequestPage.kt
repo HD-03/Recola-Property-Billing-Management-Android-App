@@ -143,7 +143,10 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
                 PropertyDropdown(
                     properties = properties,
                     selectedProperty = selectedProperty,
-                    onPropertySelected = { selectedProperty = it }
+                    onPropertySelected = {
+                        selectedProperty = it
+                        selectedTenant = null
+                    }
                 )
 
                 Spacer(Modifier.height(16.dp))
