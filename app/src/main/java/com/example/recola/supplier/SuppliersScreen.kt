@@ -37,6 +37,9 @@ import com.example.recola.supplier.data.Utility
 import android.util.Patterns
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,7 +79,7 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedFilter)
                 },
                 modifier = Modifier
-                    .menuAnchor()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                     .fillMaxWidth()
             )
 
@@ -105,6 +108,7 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
         }
 
         Spacer(Modifier.height(16.dp))
+
 
         suppliers.forEach { supplierWithUtility ->
             key(supplierWithUtility.supplier.supplierId) {
@@ -199,6 +203,8 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
             }
         }
 
+
+
         Spacer(Modifier.height(24.dp))
         Text("Add New Supplier", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
@@ -240,7 +246,7 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
                     ExposedDropdownMenuDefaults.TrailingIcon(expanded = addUtilityMenuExpanded)
                 },
                 modifier = Modifier
-                    .menuAnchor()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                     .fillMaxWidth()
             )
 
@@ -276,6 +282,7 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
         ) {
             Text("Add Supplier")
         }
+
 
         Spacer(Modifier.height(30.dp))
     }
