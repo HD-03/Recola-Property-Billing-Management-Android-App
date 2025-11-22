@@ -87,7 +87,7 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
         } else ""
     }
 
-    val landlordNotes = ""
+    var landlordNotes by remember { mutableStateOf("") }
 
     val emailPreview = remember(selectedProperty, selectedTenant, selectedBill, landlordNotes) {
         val sp = selectedProperty
@@ -208,6 +208,15 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
                 Spacer(Modifier.height(16.dp))
             }
         }
+
+        OutlinedTextField(
+            value = landlordNotes,
+            onValueChange = { landlordNotes = it },
+            label = { Text("Extra Notes for Tenant") },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(150.dp)
+        )
 
         Spacer(Modifier.height(24.dp))
         Text(
