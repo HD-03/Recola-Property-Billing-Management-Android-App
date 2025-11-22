@@ -61,21 +61,70 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
     var selectedTenant by remember { mutableStateOf<TenantEntity?>(null) }
     var selectedBill by remember { mutableStateOf<BillEntity?>(null)}
 
+    val propertyId = selectedProperty?.propertyId
     val propertyTenants by (
-            if (selectedProperty != null) {
-                tenantViewModel.getTenantsForProperty(selectedProperty!!.propertyId)
+            if (propertyId != null) {
+                tenantViewModel.getTenantsForProperty(propertyId)
             } else {
                 flowOf(emptyList())
             }
             ).collectAsState(initial = emptyList())
 
+    val tenantId = selectedTenant?.tenantId
     val tenantBills by (
-            if (selectedTenant != null) {
-                billViewModel.getBillsForTenant(selectedTenant!!.tenantId)
+            if (tenantId != null) {
+                billViewModel.getBillsForTenant(tenantId)
             } else {
                 flowOf(emptyList())
             }
             ).collectAsState(initial = emptyList())
+
+    val addressLine1 = selectedProperty?.addressLine1
+    val utility = selectedBill?.utility
+    val emailSubject = remember(selectedProperty, selectedBill) {
+        if (addressLine1 != null && utility != null) {
+            "$addressLine1 — $utility Bill"
+        } else ""
+    }
+
+    val landlordNotes = ""
+
+    val emailPreview = remember(selectedProperty, selectedTenant, selectedBill, landlordNotes) {
+        val sp = selectedProperty
+        val tn = selectedTenant
+        val bl = selectedBill
+
+        if (sp != null && tn != null && bl != null) {
+            """
+        Subject: Payment Request – ${sp.addressLine1}, ${bl.utility}
+
+        Dear ${tn.forename},
+
+        This is a reminder that the following bill is now due:
+
+        • Property: ${sp.addressLine1}, ${sp.postcode}
+        • Utility: ${bl.utility}
+        • Amount Due: £${bl.amount}
+        • Due Date: ${bl.reminderDate}
+
+        How to Pay:
+        ${bl.notes ?: "Bank Transfer to: 00-00-00 / 00000000"}
+
+        Contact the landlord:
+        Email: landlord@example.com
+        Mobile: 07123 456789
+
+        Additional Notes from Landlord:
+        $landlordNotes
+
+        Regards,
+        Your Landlord
+        """.trimIndent()
+        } else {
+            "Select a property, tenant, and bill to preview the email."
+        }
+    }
+
 
     Column(
         modifier = Modifier
@@ -157,52 +206,28 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
                 )
 
                 Spacer(Modifier.height(16.dp))
-
-                Text("Payment Details", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = amount,
-                    onValueChange = { amount = it },
-                    label = { Text("Amount (£)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                OutlinedTextField(
-                    value = paymentMethod,
-                    onValueChange = { paymentMethod = it },
-                    label = { Text("How to Pay (e.g. Bank Transfer, PayPal)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                OutlinedTextField(
-                    value = dueDate,
-                    onValueChange = { dueDate = it },
-                    label = { Text("Due Date (e.g. 30-10-2025)") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-
-                Spacer(Modifier.height(16.dp))
-
-                Text("Email Details", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = subject,
-                    onValueChange = { subject = it },
-                    label = { Text("Email Subject") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-                OutlinedTextField(
-                    value = message,
-                    onValueChange = { message = it },
-                    label = { Text("Message Body") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(120.dp)
-                )
             }
         }
+
+        Spacer(Modifier.height(24.dp))
+        Text(
+            text = "Email Preview",
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        ElevatedCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text(
+                text = emailPreview,
+                modifier = Modifier.padding(16.dp),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
 
         Spacer(Modifier.height(24.dp))
 
