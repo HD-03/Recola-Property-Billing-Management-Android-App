@@ -1,5 +1,8 @@
 package com.example.recola.contact
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,7 +38,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat.startActivity
 import androidx.navigation.NavController
 import com.example.recola.bill.BillViewModel
 import com.example.recola.bill.data.BillEntity
@@ -83,7 +88,7 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
     val utility = selectedBill?.utility
     val emailSubject = remember(selectedProperty, selectedBill) {
         if (addressLine1 != null && utility != null) {
-            "$addressLine1 — $utility Bill"
+            "$addressLine1 - $utility Bill"
         } else ""
     }
 
@@ -125,6 +130,7 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
         }
     }
 
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -240,9 +246,31 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
 
         Spacer(Modifier.height(24.dp))
 
+//        Button(
+//            onClick = {
+//                nav.popBackStack()
+//            },
+//            modifier = Modifier.fillMaxWidth(),
+//            shape = RoundedCornerShape(12.dp)
+//        ) {
+//            Icon(Icons.Default.Send, contentDescription = "Send Email")
+//            Spacer(Modifier.width(8.dp))
+//            Text("Send Email")
+//        }
         Button(
             onClick = {
-                nav.popBackStack()
+                val tenant = selectedTenant
+                val bill = selectedBill
+                val property = selectedProperty
+
+                if (tenant != null && bill != null && property != null) {
+                    composeEmail(
+                        context = context,
+                        address = tenant.email,
+                        subject = emailSubject,
+                        body = emailPreview
+                    )
+                }
             },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp)
@@ -251,6 +279,7 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
             Spacer(Modifier.width(8.dp))
             Text("Send Email")
         }
+
     }
 }
 
@@ -444,6 +473,22 @@ fun formatBillText(bill: BillEntity?): String {
     } else
         ""
     return text
+}
+
+//@Composable
+fun composeEmail(
+    context: Context,
+    address: String,
+    subject: String,
+    body: String
+    ) {
+    val intent = Intent(Intent.ACTION_SENDTO).apply {
+        data = Uri.parse("mailto:")
+        putExtra(Intent.EXTRA_EMAIL, arrayOf(address))
+        putExtra(Intent.EXTRA_SUBJECT, subject)
+        putExtra(Intent.EXTRA_TEXT, body)
+    }
+    context.startActivity(Intent.createChooser(intent, "Send Email"))
 }
 
 

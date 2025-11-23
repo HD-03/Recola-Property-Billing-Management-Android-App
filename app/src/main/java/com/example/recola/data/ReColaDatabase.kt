@@ -72,7 +72,7 @@ abstract class ReColaDatabase : RoomDatabase() {
 
                         val tenantDao = getDB(context).TenantDao()
                         val tenants = listOf(
-                            TenantEntity(0, 1, "Bob", "Smith", "bob.smith@email.com", ""),
+                            TenantEntity(0, 1, "Bob", "Smith", "joshua07875@gmail.com", ""),
                             TenantEntity(0, 1, "Lisa", "Smith", "lisa.smith@email.com", "")
                         )
                         for (tenant in tenants) {
