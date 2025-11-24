@@ -51,7 +51,9 @@ class SupplierViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun addSupplier(name: String, notes: String, contactEmail: String, utility: Utility) {
+    fun addSupplier(name: String, notes: String, contactEmail: String, utilities: List<Utility>) {
+        if (utilities.isEmpty()) return
+
         viewModelScope.launch {
             val newId = dao.insertSupplier(
                 SupplierEntity(
@@ -62,13 +64,15 @@ class SupplierViewModel(app: Application) : AndroidViewModel(app) {
                 )
             ).toInt()
 
-            dao.insertUtilityLink(
-                UtilitySupplierEntity(
-                    utilitySupplierId = 0,
-                    utility = utility,
-                    supplierId = newId
+            utilities.forEach { utility ->
+                dao.insertUtilityLink(
+                    UtilitySupplierEntity(
+                        utilitySupplierId = 0,
+                        utility = utility,
+                        supplierId = newId
+                    )
                 )
-            )
+            }
         }
     }
 
@@ -77,7 +81,6 @@ class SupplierViewModel(app: Application) : AndroidViewModel(app) {
             dao.deleteSupplier(id)
         }
     }
-
 
     fun updateSupplierDetails(id: Int, notes: String, contactEmail: String) {
         viewModelScope.launch {
