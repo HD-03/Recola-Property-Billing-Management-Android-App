@@ -1,5 +1,6 @@
 package com.example.recola.supplier
 
+import android.util.Patterns
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,32 +14,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.recola.supplier.data.Utility
-import android.util.Patterns
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.foundation.layout.FlowRow
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,8 +56,7 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
     var newName by remember { mutableStateOf("") }
     var newNotes by remember { mutableStateOf("") }
     var newEmail by remember { mutableStateOf("") }
-    var newUtility by remember { mutableStateOf(Utility.Gas) }
-    var addUtilityMenuExpanded by remember { mutableStateOf(false) }
+    var selectedUtilities by remember { mutableStateOf(setOf<Utility>()) }
 
     Column(
         modifier = Modifier
@@ -83,7 +85,7 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
                     .fillMaxWidth()
             )
 
-            ExposedDropdownMenu(
+            DropdownMenu(
                 expanded = expandedFilter,
                 onDismissRequest = { expandedFilter = false }
             ) {
@@ -109,12 +111,11 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
 
         Spacer(Modifier.height(16.dp))
 
-
         suppliers.forEach { supplierWithUtility ->
             key(supplierWithUtility.supplier.supplierId) {
 
                 val supplier = supplierWithUtility.supplier
-                val utilityText = supplierWithUtility.utilityLink?.utility?.name ?: "Unknown"
+                val utilityText = supplierWithUtility.utilities.joinToString { it.utility.name }
 
                 var expanded by remember { mutableStateOf(false) }
                 var editedDescription by remember { mutableStateOf(supplier.notes) }
@@ -140,7 +141,7 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
                                 style = MaterialTheme.typography.titleMedium
                             )
 
-                            androidx.compose.material3.Icon(
+                            Icon(
                                 imageVector = Icons.Filled.Delete,
                                 contentDescription = "Delete Supplier",
                                 tint = MaterialTheme.colorScheme.error,
@@ -153,7 +154,7 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
                         Spacer(Modifier.height(4.dp))
 
                         Text(
-                            text = "Utility: $utilityText",
+                            text = "Utilities: $utilityText",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -203,8 +204,6 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
             }
         }
 
-
-
         Spacer(Modifier.height(24.dp))
         Text("Add New Supplier", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
@@ -233,56 +232,50 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
         )
         Spacer(Modifier.height(8.dp))
 
-        ExposedDropdownMenuBox(
-            expanded = addUtilityMenuExpanded,
-            onExpandedChange = { addUtilityMenuExpanded = !addUtilityMenuExpanded }
-        ) {
-            OutlinedTextField(
-                value = newUtility.name,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Utility") },
-                trailingIcon = {
-                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = addUtilityMenuExpanded)
-                },
-                modifier = Modifier
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth()
-            )
+        Text("What utilities do they provide? (Select All)", style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(4.dp))
 
-            ExposedDropdownMenu(
-                expanded = addUtilityMenuExpanded,
-                onDismissRequest = { addUtilityMenuExpanded = false }
-            ) {
-                Utility.entries.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(option.name) },
-                        onClick = {
-                            newUtility = option
-                            addUtilityMenuExpanded = false
-                        }
-                    )
-                }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Utility.entries.forEach { option ->
+                val selected = selectedUtilities.contains(option)
+                FilterChip(
+                    selected = selected,
+                    onClick = {
+                        selectedUtilities =
+                            if (selected) selectedUtilities - option
+                            else selectedUtilities + option
+                    },
+                    label = { Text(option.name) }
+                )
             }
         }
 
         Spacer(Modifier.height(12.dp))
 
         val emailIsValid = Patterns.EMAIL_ADDRESS.matcher(newEmail).matches()
+        val hasUtilities = selectedUtilities.isNotEmpty()
 
         Button(
             onClick = {
-                if (emailIsValid) {
-                    viewModel.addSupplier(newName, newNotes, newEmail, newUtility)
+                if (emailIsValid && hasUtilities) {
+                    viewModel.addSupplier(
+                        newName,
+                        newNotes,
+                        newEmail,
+                        selectedUtilities.toList()
+                    )
                     newName = ""
                     newNotes = ""
                     newEmail = ""
+                    selectedUtilities = emptySet()
                 }
             }
         ) {
             Text("Add Supplier")
         }
-
 
         Spacer(Modifier.height(30.dp))
     }

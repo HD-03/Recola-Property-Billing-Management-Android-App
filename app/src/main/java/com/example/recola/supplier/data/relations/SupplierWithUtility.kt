@@ -11,5 +11,5 @@ data class SupplierWithUtility(
         parentColumn = "supplierId",
         entityColumn = "supplierId"
     )
-    val utilityLink: UtilitySupplierEntity?
+    val utilities: List<UtilitySupplierEntity>
 )
