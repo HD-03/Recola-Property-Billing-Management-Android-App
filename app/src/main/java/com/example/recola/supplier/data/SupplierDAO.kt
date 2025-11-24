@@ -15,10 +15,10 @@ interface SupplierDAO {
     // Return suppliers filtered by utility
     @Transaction
     @Query("""
-        SELECT * FROM ${SupplierEntity.TABLE_NAME}
-        INNER JOIN ${UtilitySupplierEntity.TABLE_NAME}
-        ON ${SupplierEntity.TABLE_NAME}.supplierId = ${UtilitySupplierEntity.TABLE_NAME}.supplierId
-        WHERE ${UtilitySupplierEntity.TABLE_NAME}.utility = :utility
+        SELECT * FROM Supplier
+        WHERE supplierId IN (
+            SELECT supplierId FROM UtilitySupplier WHERE utility = :utility
+        )
     """)
     fun getSuppliersByUtility(utility: Utility): Flow<List<SupplierWithUtility>>
 
