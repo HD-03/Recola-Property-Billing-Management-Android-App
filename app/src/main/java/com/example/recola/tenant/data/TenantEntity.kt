@@ -19,7 +19,8 @@ data class TenantEntity(
     val forename: String,
     val surname: String,
     val email: String,
-    val notes: String?
+    val notes: String?,
+    var active: Boolean
 ) {
     companion object {
         const val TABLE_NAME = "Tenant"

@@ -25,7 +25,6 @@ abstract class ReColaDatabase : RoomDatabase() {
     abstract fun PropertyDAO(): PropertyDAO
     abstract fun TenantDAO(): TenantDAO
     abstract fun SupplierDAO(): SupplierDAO
-    abstract fun TenantDAO(): TenantDAO
     companion object {
         private const val DB_NAME = "recola_db"
 

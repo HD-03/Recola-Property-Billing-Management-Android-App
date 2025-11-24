@@ -193,6 +193,9 @@ private fun TenantDetails(viewModel: PropertyDetailsViewModel, tenants: List<Ten
                     color = Color.Gray
                 )
             }
+            TextButton(onClick = { viewModel.removeTenant(tenant) }, modifier = Modifier.align(Alignment.End)) {
+                Text("Remove", color = Color.Red)
+            }
         }
     }
 }
