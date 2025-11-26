@@ -40,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat.startActivity
 import androidx.navigation.NavController
 import com.example.recola.bill.BillViewModel
 import com.example.recola.bill.data.BillEntity
@@ -53,13 +52,6 @@ import kotlinx.coroutines.flow.flowOf
 
 @Composable
 fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: PropertyViewModel, tenantViewModel: TenantViewModel, billViewModel: BillViewModel) {
-    var tenantEmail by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var paymentMethod by remember { mutableStateOf("") }
-    var dueDate by remember { mutableStateOf("") }
-    var subject by remember { mutableStateOf("") }
-    var message by remember { mutableStateOf("") }
-
     val properties by propertyViewModel.propertiesList.collectAsState(initial = emptyList())
 
     var selectedProperty by remember { mutableStateOf<PropertyEntity?>(null) }
@@ -101,30 +93,27 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
 
         if (sp != null && tn != null && bl != null) {
             """
-        Subject: Payment Request – ${sp.addressLine1}, ${bl.utility}
-
-        Dear ${tn.forename},
-
-        This is a reminder that the following bill is now due:
-
-        • Property: ${sp.addressLine1}, ${sp.postcode}
-        • Utility: ${bl.utility}
-        • Amount Due: £${bl.amount}
-        • Due Date: ${bl.reminderDate}
-
-        How to Pay:
-        ${bl.notes ?: "Bank Transfer to: 00-00-00 / 00000000"}
-
-        Contact the landlord:
-        Email: landlord@example.com
-        Mobile: 07123 456789
-
-        Additional Notes from Landlord:
-        $landlordNotes
-
-        Regards,
-        Your Landlord
-        """.trimIndent()
+            Subject: Payment Request - ${bl.utility} bill for ${sp.addressLine1}
+    
+            Dear ${tn.forename},
+    
+            This is a reminder that your ${bl.utility} bill for ${sp.addressLine1} is now due:
+    
+            - Amount Due: £${bl.amount}
+            - Due Date: ${bl.reminderDate}
+    
+            How to Pay:
+            Bank Transfer to: 00-00-00 / 00000000
+    
+            Contact me:
+            Email: landlord@email.com
+            Mobile: 07123 456789
+    
+            $landlordNotes
+    
+            Regards,
+            Your Landlord
+            """.trimIndent()
         } else {
             "Select a property, tenant, and bill to preview the email."
         }
@@ -171,13 +160,6 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
             Column(Modifier.padding(16.dp)) {
                 Text("Recipient Info", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
-//                OutlinedTextField(
-//                    value = tenantEmail,
-//                    onValueChange = { tenantEmail = it },
-//                    label = { Text("Tenant Email Address") },
-//                    modifier = Modifier.fillMaxWidth(),
-//                    singleLine = true
-//                )
 
                 // Select property
                 PropertyDropdown(
@@ -246,17 +228,6 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
 
         Spacer(Modifier.height(24.dp))
 
-//        Button(
-//            onClick = {
-//                nav.popBackStack()
-//            },
-//            modifier = Modifier.fillMaxWidth(),
-//            shape = RoundedCornerShape(12.dp)
-//        ) {
-//            Icon(Icons.Default.Send, contentDescription = "Send Email")
-//            Spacer(Modifier.width(8.dp))
-//            Text("Send Email")
-//        }
         Button(
             onClick = {
                 val tenant = selectedTenant
@@ -475,7 +446,6 @@ fun formatBillText(bill: BillEntity?): String {
     return text
 }
 
-//@Composable
 fun composeEmail(
     context: Context,
     address: String,
