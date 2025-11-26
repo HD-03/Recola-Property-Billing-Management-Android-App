@@ -6,10 +6,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.NavHostController
 import com.example.recola.contact.ContactHistoryPage
-import com.example.recola.property.PropertyListScreen
+import com.example.recola.property.PropertiesScreen
+import com.example.recola.property.PropertiesViewModel
 import com.example.recola.bill.BillsScreen
 import com.example.recola.property.PropertyDetailsScreen
-import com.example.recola.property.PropertyViewModel
 import com.example.recola.supplier.SuppliersScreen
 import com.example.recola.setting.SettingsScreen
 
@@ -22,8 +22,8 @@ fun NavGraph(navController : NavHostController) {
     ) {
         // Property routes
         composable(BottomNavItem.Properties.route) { backStackEntry ->
-            val vm: PropertyViewModel = viewModel()
-            PropertyListScreen(vm, navController)
+            val vm: PropertiesViewModel = viewModel()
+            PropertiesScreen(vm, navController)
         }
         composable("properties/{propertyId}") { back ->
             val id = back.arguments?.getInt("propertyId") ?: 0

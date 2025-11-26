@@ -6,7 +6,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
 import kotlinx.coroutines.launch
-import com.example.recola.property.PropertyDAO
+import com.example.recola.property.data.PropertyDAO
+import com.example.recola.property.data.PropertyEntity
+import com.example.recola.property.data.PropertyWithComputedBills
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

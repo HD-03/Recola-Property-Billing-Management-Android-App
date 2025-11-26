@@ -2,7 +2,8 @@ package com.example.recola.property
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -23,6 +24,9 @@ import com.example.recola.R
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import com.example.recola.property.data.PropertyWithComputedBills
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 
 @Composable
 fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavController) {
@@ -35,7 +39,7 @@ fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavControlle
 
     val filteredProperties by viewModel
         .getFilteredProperties(searchQuery, selectedFilter)
-        .collectAsState(initial = emptyList())
+        .collectAsState(initial = emptyList<PropertyWithComputedBills>())
 
     Column(
         modifier = Modifier
@@ -111,11 +115,18 @@ fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavControlle
                             filterMenuExpanded = false
                         }
                     )
+                    DropdownMenuItem(
+                        text = { Text("By proximity") },
+                        onClick = {
+                            selectedFilter = "Proximity"
+                            filterMenuExpanded = false
+                        }
+                    )
                 }
             }
 
             OutlinedButton(
-                onClick = { viewModel.addProperty()},
+                onClick = { viewModel.addProperty() },
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add")
@@ -123,24 +134,27 @@ fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavControlle
             }
         }
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             filteredProperties.forEach { p ->
-                item {
-                    PropertyCard(
-                        address = p.addressLine1 + ", " + p.addressLine2 + ", " + p.postcode,
-                        description = p.notes.orEmpty(),
-                        imageRes = R.drawable.property1,
-                        onClick = { navController.navigate("tenantsBills/${p.id}") }
-                    )
-                }
+                PropertyCard(
+                    address = buildString {
+                        append(p.addressLine1)
+                        p.addressLine2?.let { append(", $it") }
+                        append(", ${p.postcode ?: ""}")
+                    },
+                    description = p.notes.orEmpty(),
+                    imageRes = R.drawable.property1,
+                    onClick = { navController.navigate("tenantsBills/${p.propertyId}") }
+                )
             }
         }
     }
 }
-
 @Composable
 fun PropertyCard(
     address: String,
