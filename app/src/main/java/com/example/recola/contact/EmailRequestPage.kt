@@ -48,6 +48,7 @@ import com.example.recola.property.PropertyViewModel
 import com.example.recola.tenant.data.TenantEntity
 import com.example.recola.tenant.TenantViewModel
 import kotlinx.coroutines.flow.flowOf
+import java.util.Locale
 
 
 @Composable
@@ -80,7 +81,7 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
     val utility = selectedBill?.utility
     val emailSubject = remember(selectedProperty, selectedBill) {
         if (addressLine1 != null && utility != null) {
-            "$addressLine1 - $utility Bill"
+            "Payment Request - $utility bill for $addressLine1"
         } else ""
     }
 
@@ -93,13 +94,11 @@ fun EmailRequestPage(nav: NavController, billId: String, propertyViewModel: Prop
 
         if (sp != null && tn != null && bl != null) {
             """
-            Subject: Payment Request - ${bl.utility} bill for ${sp.addressLine1}
-    
             Dear ${tn.forename},
     
             This is a reminder that your ${bl.utility} bill for ${sp.addressLine1} is now due:
     
-            - Amount Due: £${bl.amount}
+            - Amount Due: ${String.format(Locale.UK, "£%.2f", bl.amount)}
             - Due Date: ${bl.reminderDate}
     
             How to Pay:
@@ -440,7 +439,7 @@ fun formatTenantText(tenant: TenantEntity?): String {
 
 fun formatBillText(bill: BillEntity?): String {
     val text = if (bill != null) {
-        "Bill #${bill.billId} • £${bill.amount} • ${bill.utility}"
+        "Bill #${bill.billId}, ${String.format(Locale.UK, "£%.2f", bill.amount)}, ${bill.utility}"
     } else
         ""
     return text
