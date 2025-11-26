@@ -7,7 +7,8 @@ import androidx.room.PrimaryKey
 data class SupplierEntity(
     @PrimaryKey(autoGenerate = true) val supplierId: Int,
     val name: String,
-    val notes: String?
+    val notes: String,
+    val contactEmail: String
 ) {
     companion object {
         const val TABLE_NAME = "Supplier"

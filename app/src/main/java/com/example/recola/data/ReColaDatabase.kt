@@ -9,10 +9,10 @@ import com.example.recola.bill.data.BillEntity
 import com.example.recola.bill.data.BillPaymentEntity
 import com.example.recola.bill.data.BillDao
 import com.example.recola.bill.data.BillPaymentDao
-import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.data.PropertyDAO
+import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.data.relations.PropertySupplierCrossRef
-import com.example.recola.supplier.data.SupplierDao
+import com.example.recola.supplier.data.SupplierDAO
 import com.example.recola.supplier.data.SupplierEntity
 import com.example.recola.supplier.data.Utility
 import com.example.recola.supplier.data.UtilitySupplierEntity
@@ -22,11 +22,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-@Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, BillPaymentEntity::class, PropertySupplierCrossRef::class], version = 4, exportSchema = false)
+@Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, BillPaymentEntity::class, PropertySupplierCrossRef::class], version = 5, exportSchema = false)
 abstract class ReColaDatabase : RoomDatabase() {
     abstract fun PropertyDAO(): PropertyDAO
     abstract fun TenantDao(): TenantDao
-    abstract fun SupplierDao(): SupplierDao
+    abstract fun SupplierDAO(): SupplierDAO
     abstract fun BillDao(): BillDao
     abstract fun BillPaymentDao(): BillPaymentDao
     companion object {
@@ -41,11 +41,11 @@ abstract class ReColaDatabase : RoomDatabase() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
                     super.onCreate(db)
                     CoroutineScope(Dispatchers.IO).launch {
-                        val supplierDao = getDB(context).SupplierDao()
+                        val supplierDao = getDB(context).SupplierDAO()
                         val suppliers = listOf(
-                            SupplierEntity(0, "Electricity Co", null),
-                            SupplierEntity(0, "Water Works", null),
-                            SupplierEntity(0, "Gas Corp", null)
+                            SupplierEntity(0, "Electricity Co", "electric", "contact@electric.com"),
+                            SupplierEntity(0, "Water Works", "water", "contact@water.com"),
+                            SupplierEntity(0, "Gas Corp", "gas", "contact@gas.com")
                         )
                         for (supplier in suppliers) {
                             supplierDao.insertSupplier(supplier)
@@ -58,13 +58,13 @@ abstract class ReColaDatabase : RoomDatabase() {
                         )
 
                         for (utilitySupplier in utilitySuppliers) {
-                            supplierDao.insertUtilitySupplier(utilitySupplier)
+                            supplierDao.insertUtilityLink(utilitySupplier)
                         }
 
                         val propertyDao = getDB(context).PropertyDAO()
                         val properties = listOf(
-                            PropertyEntity(0, "10 Downing St", "London", "SW1A 2AA", null, null),
-                            PropertyEntity(0, "1600 Pennsylvania Ave", "Washington", "20500", null, null)
+                            PropertyEntity(0, "10 Downing St", "London", "SW1A 2AA", null, null, null, null),
+                            PropertyEntity(0, "1600 Pennsylvania Ave", "Washington", "20500", null, null, null, null)
                         )
                         for (property in properties) {
                             propertyDao.insert(property)

@@ -61,6 +61,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     // Navigation
     implementation(libs.androidx.navigation.compose)
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 
 // Lifecycle / ViewModel
     implementation(libs.androidx.lifecycle.runtime.ktx)
