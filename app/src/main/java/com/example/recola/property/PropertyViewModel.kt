@@ -7,6 +7,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
 import com.example.recola.property.data.PropertyEntity
+import com.example.recola.property.data.relations.PropertyWithTenants
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 class PropertyViewModel(app: Application) : AndroidViewModel(app) {
@@ -85,5 +87,9 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     fun getDeviceLocation(onResult: (Double?, Double?) -> Unit){
         val service = GeoLocationService(getApplication())
         service.getCurrentLocation(onResult)
+    }
+
+    fun getPropertyWithTenants(propertyId: Int): Flow<PropertyWithTenants?> {
+        return propertyDAO.getPropertyWithTenants(propertyId)
     }
 }

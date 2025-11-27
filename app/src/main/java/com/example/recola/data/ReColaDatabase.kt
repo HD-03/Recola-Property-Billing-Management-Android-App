@@ -7,6 +7,8 @@ import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.recola.bill.data.BillEntity
 import com.example.recola.bill.data.BillPaymentEntity
+import com.example.recola.bill.data.BillDao
+import com.example.recola.bill.data.BillPaymentDao
 import com.example.recola.property.data.PropertyDAO
 import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.data.relations.PropertySupplierCrossRef
@@ -25,6 +27,8 @@ abstract class ReColaDatabase : RoomDatabase() {
     abstract fun PropertyDAO(): PropertyDAO
     abstract fun TenantDao(): TenantDao
     abstract fun SupplierDAO(): SupplierDAO
+    abstract fun BillDao(): BillDao
+    abstract fun BillPaymentDao(): BillPaymentDao
     companion object {
         private const val DB_NAME = "recola_db"
 
@@ -64,6 +68,33 @@ abstract class ReColaDatabase : RoomDatabase() {
                         )
                         for (property in properties) {
                             propertyDao.insert(property)
+                        }
+
+                        val tenantDao = getDB(context).TenantDao()
+                        val tenants = listOf(
+                            TenantEntity(0, 1, "Bob", "Smith", "joshua07875@gmail.com", ""),
+                            TenantEntity(0, 1, "Lisa", "Smith", "lisa.smith@email.com", "")
+                        )
+                        for (tenant in tenants) {
+                            tenantDao.insert(tenant)
+                        }
+
+                        val billDao = getDB(context).BillDao()
+                        val bills = listOf(
+                            BillEntity(0, 1, 1, Utility.Electric, 50.0, "29/11/2025", null, "")
+                        )
+
+                        for (bill in bills) {
+                            billDao.insert(bill)
+                        }
+
+                        val billPaymentDao = getDB(context).BillPaymentDao()
+                        val billPayments = listOf(
+                            BillPaymentEntity(1, 1, false, "", "")
+                        )
+
+                        for (billPayment in billPayments) {
+                            billPaymentDao.insert(billPayment)
                         }
 
                         val propertySupplierRefs = listOf(
