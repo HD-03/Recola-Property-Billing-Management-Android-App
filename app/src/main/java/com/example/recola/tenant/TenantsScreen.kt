@@ -1,5 +1,6 @@
 package com.example.recola.tenant
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,35 +22,96 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
-
         Text("Tenants", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(16.dp))
 
-        tenants.forEach { t: TenantWithProperty ->
+        tenants.forEach { twp ->
 
-            val tenant = t.tenant
-            val property = t.property
+            val tenant = twp.tenant
+            val property = twp.property
+
+            var expanded by remember { mutableStateOf(false) }
+
+            var editedForename by remember { mutableStateOf(tenant.forename) }
+            var editedSurname by remember { mutableStateOf(tenant.surname) }
+            var editedEmail by remember { mutableStateOf(tenant.email) }
+            var editedNotes by remember { mutableStateOf(tenant.notes ?: "") }
 
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = 6.dp)
+                    .clickable { expanded = !expanded },
                 shape = MaterialTheme.shapes.medium,
                 elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
             ) {
                 Column(Modifier.padding(16.dp)) {
 
-                    Text("${tenant.forename} ${tenant.surname}", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "${tenant.forename} ${tenant.surname}",
+                        style = MaterialTheme.typography.titleMedium
+                    )
                     Spacer(Modifier.height(4.dp))
 
-                    Text("Email: ${tenant.email}", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "Email: ${tenant.email}",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                     Text(
                         "Property: ${property.addressLine1}, ${property.postcode}",
                         style = MaterialTheme.typography.bodyMedium
                     )
 
-                    if (!tenant.notes.isNullOrBlank()) {
-                        Text("Notes: ${tenant.notes}", style = MaterialTheme.typography.bodySmall)
+                    if (expanded) {
+                        Spacer(Modifier.height(12.dp))
+
+                        OutlinedTextField(
+                            value = editedForename,
+                            onValueChange = { editedForename = it },
+                            label = { Text("Forename") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(Modifier.height(8.dp))
+
+                        OutlinedTextField(
+                            value = editedSurname,
+                            onValueChange = { editedSurname = it },
+                            label = { Text("Surname") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(Modifier.height(8.dp))
+
+                        OutlinedTextField(
+                            value = editedEmail,
+                            onValueChange = { editedEmail = it },
+                            label = { Text("Email") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(Modifier.height(8.dp))
+
+                        OutlinedTextField(
+                            value = editedNotes,
+                            onValueChange = { editedNotes = it },
+                            label = { Text("Notes") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(Modifier.height(12.dp))
+
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            Button(onClick = {
+                                viewModel.updateTenant(
+                                    tenant.copy(
+                                        forename = editedForename,
+                                        surname = editedSurname,
+                                        email = editedEmail,
+                                        notes = editedNotes
+                                    )
+                                )
+                                expanded = false
+                            }) {
+                                Text("Save")
+                            }
+                        }
                     }
                 }
             }
@@ -60,6 +122,5 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
         Button(onClick = { navController.navigate("addTenant") }) {
             Text("Add New Tenant")
         }
-
     }
 }
