@@ -57,8 +57,9 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
 
         Spacer(Modifier.height(20.dp))
 
-        Button(onClick = { /* navController.navigate("addTenant") */ }) {
+        Button(onClick = { navController.navigate("addTenant") }) {
             Text("Add New Tenant")
         }
+
     }
 }
