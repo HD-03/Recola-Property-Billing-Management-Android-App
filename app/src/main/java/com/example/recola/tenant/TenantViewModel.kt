@@ -22,6 +22,12 @@ class TenantViewModel(app: Application) : AndroidViewModel(app) {
     val allTenants: Flow<List<TenantWithProperty>> =
         tenantDAO.getAllWithProperty()
 
+    fun deleteTenant(entity: TenantEntity) {
+        viewModelScope.launch {
+            tenantDAO.delete(entity)
+        }
+    }
+
     fun updateTenant(entity: TenantEntity) {
         viewModelScope.launch {
             tenantDAO.update(entity)

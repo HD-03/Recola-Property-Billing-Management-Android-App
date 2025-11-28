@@ -1,15 +1,19 @@
 package com.example.recola.tenant
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.recola.tenant.data.relations.TenantWithProperty
+import androidx.compose.runtime.key
 
 @Composable
 fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
@@ -26,90 +30,113 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
         Spacer(Modifier.height(16.dp))
 
         tenants.forEach { twp ->
+            key(twp.tenant.tenantId) {
 
-            val tenant = twp.tenant
-            val property = twp.property
+                val tenant = twp.tenant
+                val property = twp.property
 
-            var expanded by remember { mutableStateOf(false) }
+                var expanded by remember { mutableStateOf(false) }
 
-            var editedForename by remember { mutableStateOf(tenant.forename) }
-            var editedSurname by remember { mutableStateOf(tenant.surname) }
-            var editedEmail by remember { mutableStateOf(tenant.email) }
-            var editedNotes by remember { mutableStateOf(tenant.notes ?: "") }
+                var editedForename by remember { mutableStateOf(tenant.forename) }
+                var editedSurname by remember { mutableStateOf(tenant.surname) }
+                var editedEmail by remember { mutableStateOf(tenant.email) }
+                var editedNotes by remember { mutableStateOf(tenant.notes ?: "") }
 
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp)
-                    .clickable { expanded = !expanded },
-                shape = MaterialTheme.shapes.medium,
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-            ) {
-                Column(Modifier.padding(16.dp)) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp)
+                        .clickable { expanded = !expanded }
+                        .animateContentSize(),
+                    shape = MaterialTheme.shapes.medium,
+                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                ) {
+                    Column(Modifier.padding(16.dp)) {
 
-                    Text(
-                        "${tenant.forename} ${tenant.surname}",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                "${tenant.forename} ${tenant.surname}",
+                                style = MaterialTheme.typography.titleMedium
+                            )
 
-                    Text(
-                        "Email: ${tenant.email}",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        "Property: ${property.addressLine1}, ${property.postcode}",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Delete tenant",
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.clickable {
+                                    viewModel.deleteTenant(tenant)
+                                }
+                            )
+                        }
 
-                    if (expanded) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(4.dp))
 
-                        OutlinedTextField(
-                            value = editedForename,
-                            onValueChange = { editedForename = it },
-                            label = { Text("Forename") },
-                            modifier = Modifier.fillMaxWidth()
+                        Text(
+                            "Email: ${tenant.email}",
+                            style = MaterialTheme.typography.bodyMedium
                         )
-                        Spacer(Modifier.height(8.dp))
-
-                        OutlinedTextField(
-                            value = editedSurname,
-                            onValueChange = { editedSurname = it },
-                            label = { Text("Surname") },
-                            modifier = Modifier.fillMaxWidth()
+                        Text(
+                            "Property: ${property.addressLine1}, ${property.postcode}",
+                            style = MaterialTheme.typography.bodyMedium
                         )
-                        Spacer(Modifier.height(8.dp))
 
-                        OutlinedTextField(
-                            value = editedEmail,
-                            onValueChange = { editedEmail = it },
-                            label = { Text("Email") },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Spacer(Modifier.height(8.dp))
+                        if (expanded) {
+                            Spacer(Modifier.height(12.dp))
 
-                        OutlinedTextField(
-                            value = editedNotes,
-                            onValueChange = { editedNotes = it },
-                            label = { Text("Notes") },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Spacer(Modifier.height(12.dp))
+                            OutlinedTextField(
+                                value = editedForename,
+                                onValueChange = { editedForename = it },
+                                label = { Text("Forename") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Spacer(Modifier.height(8.dp))
 
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            Button(onClick = {
-                                viewModel.updateTenant(
-                                    tenant.copy(
-                                        forename = editedForename,
-                                        surname = editedSurname,
-                                        email = editedEmail,
-                                        notes = editedNotes
-                                    )
-                                )
-                                expanded = false
-                            }) {
-                                Text("Save")
+                            OutlinedTextField(
+                                value = editedSurname,
+                                onValueChange = { editedSurname = it },
+                                label = { Text("Surname") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Spacer(Modifier.height(8.dp))
+
+                            OutlinedTextField(
+                                value = editedEmail,
+                                onValueChange = { editedEmail = it },
+                                label = { Text("Email") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Spacer(Modifier.height(8.dp))
+
+                            OutlinedTextField(
+                                value = editedNotes,
+                                onValueChange = { editedNotes = it },
+                                label = { Text("Notes") },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Spacer(Modifier.height(12.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                Button(
+                                    onClick = {
+                                        viewModel.updateTenant(
+                                            tenant.copy(
+                                                forename = editedForename,
+                                                surname = editedSurname,
+                                                email = editedEmail,
+                                                notes = editedNotes
+                                            )
+                                        )
+                                        expanded = false
+                                    }
+                                ) {
+                                    Text("Save")
+                                }
                             }
                         }
                     }
