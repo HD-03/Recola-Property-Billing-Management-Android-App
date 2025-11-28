@@ -14,11 +14,20 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.recola.tenant.data.relations.TenantWithProperty
 import androidx.compose.runtime.key
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import com.example.recola.property.data.PropertyEntity
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
 
-    val tenants by viewModel.allTenants.collectAsState(initial = emptyList())
+    val tenants by viewModel.filteredTenants.collectAsState(initial = emptyList())
+    val properties by viewModel.allProperties.collectAsState(initial = emptyList())
+
+    var search by remember { mutableStateOf("") }
+    var expandFilter by remember { mutableStateOf(false) }
+    var selectedProperty by remember { mutableStateOf<PropertyEntity?>(null) }
 
     Column(
         modifier = Modifier
@@ -26,7 +35,63 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
+
         Text("Tenants", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = search,
+            onValueChange = {
+                search = it
+                viewModel.setSearchQuery(it)
+            },
+            label = { Text("Search name or email") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        ExposedDropdownMenuBox(
+            expanded = expandFilter,
+            onExpandedChange = { expandFilter = !expandFilter }
+        ) {
+            OutlinedTextField(
+                value = selectedProperty?.addressLine1 ?: "All Properties",
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Filter by Property") },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandFilter) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor()
+            )
+
+            ExposedDropdownMenu(
+                expanded = expandFilter,
+                onDismissRequest = { expandFilter = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text("All Properties") },
+                    onClick = {
+                        selectedProperty = null
+                        viewModel.setPropertyFilter(null)
+                        expandFilter = false
+                    }
+                )
+
+                properties.forEach { p ->
+                    DropdownMenuItem(
+                        text = { Text("${p.addressLine1}, ${p.postcode}") },
+                        onClick = {
+                            selectedProperty = p
+                            viewModel.setPropertyFilter(p.propertyId)
+                            expandFilter = false
+                        }
+                    )
+                }
+            }
+        }
+
         Spacer(Modifier.height(16.dp))
 
         tenants.forEach { twp ->
@@ -74,14 +139,8 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
 
                         Spacer(Modifier.height(4.dp))
 
-                        Text(
-                            "Email: ${tenant.email}",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Text(
-                            "Property: ${property.addressLine1}, ${property.postcode}",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                        Text("Email: ${tenant.email}", style = MaterialTheme.typography.bodyMedium)
+                        Text("Property: ${property.addressLine1}, ${property.postcode}", style = MaterialTheme.typography.bodyMedium)
 
                         if (expanded) {
                             Spacer(Modifier.height(12.dp))
