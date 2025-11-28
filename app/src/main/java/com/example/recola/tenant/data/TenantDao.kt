@@ -21,4 +21,8 @@ interface TenantDao {
     @Query("SELECT * FROM " + TenantEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun getTenantsForProperty(propertyId: Int): Flow<List<TenantEntity>>
 
+    @Transaction
+    @Query("SELECT * FROM " + TenantEntity.TABLE_NAME)
+    fun getAllWithProperty(): Flow<List<TenantWithProperty>>
+
 }
