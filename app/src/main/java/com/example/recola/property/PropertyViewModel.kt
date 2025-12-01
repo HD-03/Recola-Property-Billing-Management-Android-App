@@ -58,7 +58,7 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Uses modern async Geocoder API and updates DB with coordinates.
+     * Uses geocoder API and updates DB with lat and longitude.
      */
     fun geocodeAndUpdateCoordinates(propertyId: Long, fullAddress: String) {
         val app = getApplication<Application>()
