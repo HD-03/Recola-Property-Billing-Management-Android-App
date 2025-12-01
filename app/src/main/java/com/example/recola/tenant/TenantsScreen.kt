@@ -16,6 +16,7 @@ import com.example.recola.tenant.data.relations.TenantWithProperty
 import androidx.compose.runtime.key
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import com.example.recola.navigation.BottomNavItem
 import com.example.recola.property.data.PropertyEntity
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -204,6 +205,14 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
         }
 
         Spacer(Modifier.height(20.dp))
+        Button(
+            onClick = { navController.navigate(BottomNavItem.Contact.route) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Go to Contacts")
+        }
+
+        Spacer(Modifier.height(12.dp))
 
         Button(onClick = { navController.navigate("addTenant") }) {
             Text("Add New Tenant")
