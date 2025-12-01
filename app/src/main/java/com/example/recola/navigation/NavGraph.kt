@@ -37,6 +37,7 @@ fun NavGraph(navController : NavHostController) {
             PropertyListScreen(vm, navController)
         }
         composable("properties/{propertyId}") { back ->
+            val mapVM: PropertyViewModel = viewModel()
             val propertyId = back.arguments?.getString("propertyId") ?: "0"
             val context = LocalContext.current
             val vm: PropertyDetailsViewModel = viewModel(factory = viewModelFactory {
@@ -44,7 +45,7 @@ fun NavGraph(navController : NavHostController) {
                     PropertyDetailsViewModel(context.applicationContext as Application, propertyId.toInt())
                 }
             })
-            PropertyDetailsScreen(vm, navController)
+            PropertyDetailsScreen(vm,mapVM,navController)
         }
 
         // Bill routes

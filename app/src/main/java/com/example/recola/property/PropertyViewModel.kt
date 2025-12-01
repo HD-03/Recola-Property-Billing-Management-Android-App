@@ -1,6 +1,9 @@
 package com.example.recola.property
 
 import android.app.Application
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.location.Address
 import android.location.Geocoder
 import androidx.lifecycle.AndroidViewModel
@@ -8,7 +11,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
 import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.data.relations.PropertyWithTenants
+import com.example.recola.property.mapLocation.LocalXYZMapRenderer
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 class PropertyViewModel(app: Application) : AndroidViewModel(app) {
@@ -17,10 +22,12 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
 
     // Flow<List<PropertyEntity>> – used by list / map screens
     val propertiesList = propertyDAO.getAll()
+    val staticMap = MutableStateFlow<Bitmap?>(null)
+    val zoom = 15
 
     /**
-     * Insert property with NULL latitude/longitude,
-     * then geocode + update coordinates.
+     * add property with null latitude/longitude,
+     * then geocode  and then update coordinates.
      */
     fun insertProperty(property: PropertyEntity) {
         viewModelScope.launch {
@@ -91,5 +98,17 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
 
     fun getPropertyWithTenants(propertyId: Int): Flow<PropertyWithTenants?> {
         return propertyDAO.getPropertyWithTenants(propertyId)
+    }
+
+    fun loadStaticMap(context: Context, lat: Double?, lng: Double?) {
+        if (lat == null || lng == null) return
+
+        viewModelScope.launch {
+            val pin = BitmapFactory.decodeResource(
+                context.resources,
+                android.R.drawable.ic_menu_mylocation
+            )
+            staticMap.value = LocalXYZMapRenderer.render(context, lat, lng, zoom, pin)
+        }
     }
 }
