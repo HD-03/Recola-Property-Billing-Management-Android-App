@@ -4,12 +4,10 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
-import androidx.room.Transaction
 import androidx.room.Update
-import com.example.recola.tenant.data.relations.TenantWithProperty
 import kotlinx.coroutines.flow.Flow
 @Dao
-interface TenantDao {
+interface TenantDAO {
     @Insert
     suspend fun insert(tenant: TenantEntity)
 

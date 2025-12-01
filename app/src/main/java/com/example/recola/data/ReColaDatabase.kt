@@ -16,7 +16,7 @@ import com.example.recola.supplier.data.SupplierDAO
 import com.example.recola.supplier.data.SupplierEntity
 import com.example.recola.supplier.data.Utility
 import com.example.recola.supplier.data.UtilitySupplierEntity
-import com.example.recola.tenant.data.TenantDao
+import com.example.recola.tenant.data.TenantDAO
 import com.example.recola.tenant.data.TenantEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 @Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, BillPaymentEntity::class, PropertySupplierCrossRef::class], version = 5, exportSchema = false)
 abstract class ReColaDatabase : RoomDatabase() {
     abstract fun PropertyDAO(): PropertyDAO
-    abstract fun TenantDao(): TenantDao
+    abstract fun TenantDAO(): TenantDAO
     abstract fun SupplierDAO(): SupplierDAO
     abstract fun BillDao(): BillDao
     abstract fun BillPaymentDao(): BillPaymentDao
