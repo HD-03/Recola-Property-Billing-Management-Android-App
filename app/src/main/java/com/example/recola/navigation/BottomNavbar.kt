@@ -12,11 +12,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 @Composable
 fun BottomNavbar(navController: NavHostController) {
     val items = listOf(
+        BottomNavItem.Tenants,
         BottomNavItem.Properties,
         BottomNavItem.Bills,
         BottomNavItem.Suppliers,
-        BottomNavItem.Contact,
-        BottomNavItem.Settings
+        //BottomNavItem.Contact,
+        BottomNavItem.Settings,
     )
     NavigationBar {
         val navBackStackEntry by navController.currentBackStackEntryAsState()

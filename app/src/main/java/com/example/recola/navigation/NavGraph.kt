@@ -15,7 +15,9 @@ import com.example.recola.property.PropertyViewModel
 import com.example.recola.supplier.SuppliersScreen
 import com.example.recola.setting.SettingsScreen
 import com.example.recola.supplier.SupplierViewModel
+import com.example.recola.tenant.AddTenantScreen
 import com.example.recola.tenant.TenantViewModel
+import com.example.recola.tenant.TenantsScreen
 
 
 @Composable
@@ -43,6 +45,16 @@ fun NavGraph(navController : NavHostController) {
         composable(BottomNavItem.Suppliers.route) {
             val vm: SupplierViewModel = viewModel()
             SuppliersScreen(vm, navController)
+        }
+
+        // Tenants routes
+        composable(BottomNavItem.Tenants.route) {
+            val vm: TenantViewModel = viewModel()
+            TenantsScreen(vm, navController)
+        }
+        composable("addTenant") {
+            val vm: TenantViewModel = viewModel()
+            AddTenantScreen(vm, navController)
         }
 
 

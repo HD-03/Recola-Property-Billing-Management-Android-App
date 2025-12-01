@@ -1,6 +1,7 @@
 package com.example.recola.tenant.data
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
@@ -12,6 +13,10 @@ interface TenantDao {
     @Insert
     suspend fun insert(tenant: TenantEntity)
 
+    @Delete
+    suspend fun delete(tenant: TenantEntity)
+
+
     @Update
     suspend fun update(tenant: TenantEntity)
 
@@ -20,5 +25,9 @@ interface TenantDao {
 
     @Query("SELECT * FROM " + TenantEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun getTenantsForProperty(propertyId: Int): Flow<List<TenantEntity>>
+
+    @Transaction
+    @Query("SELECT * FROM " + TenantEntity.TABLE_NAME)
+    fun getAllWithProperty(): Flow<List<TenantWithProperty>>
 
 }
