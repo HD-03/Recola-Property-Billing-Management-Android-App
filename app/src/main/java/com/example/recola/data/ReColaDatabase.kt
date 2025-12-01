@@ -22,7 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-@Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, BillPaymentEntity::class, PropertySupplierCrossRef::class], version = 5, exportSchema = false)
+@Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, BillPaymentEntity::class, PropertySupplierCrossRef::class], version = 6, exportSchema = false)
 abstract class ReColaDatabase : RoomDatabase() {
     abstract fun PropertyDAO(): PropertyDAO
     abstract fun TenantDAO(): TenantDAO
@@ -70,10 +70,10 @@ abstract class ReColaDatabase : RoomDatabase() {
                             propertyDao.insert(property)
                         }
 
-                        val tenantDao = getDB(context).TenantDao()
+                        val tenantDao = getDB(context).TenantDAO()
                         val tenants = listOf(
-                            TenantEntity(0, 1, "Bob", "Smith", "joshua07875@gmail.com", ""),
-                            TenantEntity(0, 1, "Lisa", "Smith", "lisa.smith@email.com", "")
+                            TenantEntity(0, 1, "Bob", "Smith", "joshua07875@gmail.com", "", true ),
+                            TenantEntity(0, 1, "Lisa", "Smith", "lisa.smith@email.com", "", true)
                         )
                         for (tenant in tenants) {
                             tenantDao.insert(tenant)

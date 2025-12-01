@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.combine
 
 
 class TenantViewModel(app: Application) : AndroidViewModel(app) {
-    private val tenantDAO = ReColaDatabase.Companion.getDB(app).TenantDao()
+    private val tenantDAO = ReColaDatabase.Companion.getDB(app).TenantDAO()
     private val propertyDAO = ReColaDatabase.getDB(app).PropertyDAO()
 
 
@@ -70,7 +70,8 @@ class TenantViewModel(app: Application) : AndroidViewModel(app) {
         forename: String,
         surname: String,
         email: String,
-        notes: String?
+        notes: String?,
+
     ) {
         viewModelScope.launch {
             val tenant = TenantEntity(
@@ -79,7 +80,8 @@ class TenantViewModel(app: Application) : AndroidViewModel(app) {
                 forename = forename,
                 surname = surname,
                 email = email,
-                notes = notes
+                notes = notes,
+                active = true
             )
             tenantDAO.insert(tenant)
         }
