@@ -86,4 +86,8 @@ class TenantViewModel(app: Application) : AndroidViewModel(app) {
             tenantDAO.insert(tenant)
         }
     }
+
+    fun getTenantById(id: Int): Flow<TenantEntity?> {
+        return tenantDAO.getTenantById(id)
+    }
 }

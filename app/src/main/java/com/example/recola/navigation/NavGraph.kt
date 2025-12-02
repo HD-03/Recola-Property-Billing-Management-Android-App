@@ -75,13 +75,29 @@ fun NavGraph(navController : NavHostController) {
         }
 
         // Contact routes
-        composable (BottomNavItem.Contact.route) {
-//            ContactHistoryPage(navController)
+//        composable (BottomNavItem.Contact.route) {
+//            val pvm: PropertyViewModel = viewModel()
+//            val tvm: TenantViewModel = viewModel()
+//            val bvm: BillViewModel = viewModel()
+//
+//            EmailRequestPage(navController, "", pvm, tvm, bvm)
+//        }
+
+        composable("contact/{tenantId}") { back ->
+            val tenantId = back.arguments?.getString("tenantId") ?: "0"
+
             val pvm: PropertyViewModel = viewModel()
             val tvm: TenantViewModel = viewModel()
             val bvm: BillViewModel = viewModel()
 
-            EmailRequestPage(navController, "", pvm, tvm, bvm)
+            EmailRequestPage(
+                nav = navController,
+                propertyViewModel = pvm,
+                tenantViewModel = tvm,
+                billViewModel = bvm,
+                tenantId = tenantId.toInt()
+            )
         }
+
     }
 }

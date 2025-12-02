@@ -92,4 +92,8 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     fun getPropertyWithTenants(propertyId: Int): Flow<PropertyWithTenants?> {
         return propertyDAO.getPropertyWithTenants(propertyId)
     }
+
+    fun getPropertyById(id: Int): Flow<PropertyEntity?> {
+        return propertyDAO.get(id)
+    }
 }
