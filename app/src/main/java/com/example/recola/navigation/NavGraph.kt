@@ -10,7 +10,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.NavHostController
 import com.example.recola.bill.BillViewModel
-import com.example.recola.contact.ContactHistoryPage
 import com.example.recola.property.PropertyListScreen
 import com.example.recola.bill.BillsScreen
 import com.example.recola.contact.EmailRequestPage
@@ -91,7 +90,6 @@ fun NavGraph(navController : NavHostController) {
             val bvm: BillViewModel = viewModel()
 
             EmailRequestPage(
-                nav = navController,
                 propertyViewModel = pvm,
                 tenantViewModel = tvm,
                 billViewModel = bvm,

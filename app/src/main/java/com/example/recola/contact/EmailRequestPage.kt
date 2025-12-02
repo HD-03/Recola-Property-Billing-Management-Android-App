@@ -17,7 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Send
@@ -29,7 +29,6 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavController
 import com.example.recola.bill.BillViewModel
 import com.example.recola.bill.data.BillEntity
 import com.example.recola.property.data.PropertyEntity
@@ -54,7 +52,6 @@ import java.util.Locale
 
 @Composable
 fun EmailRequestPage(
-    nav: NavController,
     propertyViewModel: PropertyViewModel,
     tenantViewModel: TenantViewModel,
     billViewModel: BillViewModel,
@@ -143,32 +140,6 @@ fun EmailRequestPage(
                 Text("Recipient Info", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(8.dp))
 
-                // Select property
-//                PropertyDropdown(
-//                    properties = properties,
-//                    selectedProperty = selectedProperty,
-//                    onPropertySelected = {
-//                        selectedProperty = it
-//                        selectedTenant = null
-//                        selectedBill = null
-//                    }
-//                )
-//
-//                Spacer(Modifier.height(16.dp))
-//
-//                // Select tenant
-//                TenantDropdown(
-//                    tenants = propertyTenants,
-//                    selectedTenant = selectedTenant,
-//                    onTenantSelected = {
-//                        selectedTenant = it
-//                        selectedBill = null
-//                    }
-//                )
-
-//                Spacer(Modifier.height(16.dp))
-
-
                 Text(
                     text = "Tenant",
                     style = MaterialTheme.typography.labelLarge
@@ -250,122 +221,12 @@ fun EmailRequestPage(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp)
         ) {
-            Icon(Icons.Default.Send, contentDescription = "Send Email")
+            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send Email")
             Spacer(Modifier.width(8.dp))
             Text("Send Email")
         }
 
     }
-}
-
-@Composable
-fun PropertyDropdown(
-    properties: List<PropertyEntity>,
-    selectedProperty: PropertyEntity?,
-    onPropertySelected: (PropertyEntity) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    val selectedText = formatPropertyAddress(selectedProperty)
-
-//    Log.d("selected text","Selected text: $selectedText")
-    Box {
-        OutlinedTextField(
-            readOnly = true,
-            onValueChange = {},
-            value = selectedText,
-            label = { Text("Select Property") },
-            trailingIcon = {
-                IconButton(onClick = { expanded = !expanded }) {
-                    Icon(
-                        imageVector =
-                            if (expanded) Icons.Default.KeyboardArrowUp
-                            else Icons.Default.KeyboardArrowDown,
-                        contentDescription = null
-                    )
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { expanded = true }
-        )
-
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            for (property in properties) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            formatPropertyAddress(property)
-                        )
-                    },
-                    onClick = {
-                        onPropertySelected(property)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
-
-}
-
-@Composable
-fun TenantDropdown(
-    tenants: List<TenantEntity>,
-    selectedTenant: TenantEntity?,
-    onTenantSelected: (TenantEntity) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    val selectedText = formatTenantText(selectedTenant)
-
-//    Log.d("selected text","Selected text: $selectedText")
-    Box {
-        OutlinedTextField(
-            readOnly = true,
-            onValueChange = {},
-            value = selectedText,
-            label = { Text("Select Tenant") },
-            trailingIcon = {
-                IconButton(onClick = { expanded = !expanded }) {
-                    Icon(
-                        imageVector =
-                            if (expanded) Icons.Default.KeyboardArrowUp
-                            else Icons.Default.KeyboardArrowDown,
-                        contentDescription = null
-                    )
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { expanded = true }
-        )
-
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            for (tenant in tenants) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            formatTenantText(tenant)
-                        )
-                    },
-                    onClick = {
-                        onTenantSelected(tenant)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
-
 }
 
 @Composable
@@ -416,7 +277,6 @@ fun BillDropdown(
     }
 }
 
-
 @Composable
 fun formatPropertyAddress(property: PropertyEntity?): String {
     val text = if (property != null) {
@@ -463,16 +323,4 @@ fun composeEmail(
         putExtra(Intent.EXTRA_TEXT, body)
     }
     context.startActivity(Intent.createChooser(intent, "Send Email"))
-}
-
-
-@Composable
-fun ContactHistoryPage(nav: NavController) {
-    Column(Modifier.padding(16.dp)) {
-        Text("History of contacts", style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(8.dp))
-        repeat(6) { Text("• Email to Tenant ${it + 1} about Bill ${100 + it}") }
-        Spacer(Modifier.height(12.dp))
-        Button(onClick = { nav.popBackStack() }) { Text("Back") }
-    }
 }
