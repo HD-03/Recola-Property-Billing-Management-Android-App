@@ -28,7 +28,9 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +38,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -45,7 +49,7 @@ import com.example.recola.supplier.data.UtilitySupplierEntity
 import com.example.recola.tenant.data.TenantEntity
 
 @Composable
-fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, nav: NavController) {
+fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyViewModel, nav: NavController) {
     val propertyWithSuppliersandTenantsState = viewModel.propertyWithSuppliersAndTenants.collectAsState(initial = null)
     val property = propertyWithSuppliersandTenantsState.value?.property
     val suppliers = propertyWithSuppliersandTenantsState.value?.suppliers ?: emptyList()
@@ -67,14 +71,49 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, nav: NavControlle
         )
         Spacer(Modifier.height(16.dp))
 
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(180.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFFE0E0E0))
-        ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                Text("Map / Geolocation Area", color = Color.DarkGray)
+        //map block
+        val lat = property?.latitude
+        val lng = property?.longitude
+        val context = LocalContext.current
+        val mapBitmap by mapVM.staticMap.collectAsState()
+
+        //need to load themm mapss
+        LaunchedEffect(property?.propertyId) {
+            if (lat != null && lng != null){
+                mapVM.loadStaticMap(context,lat,lng)
+            }
+        }
+
+        Card(modifier = Modifier
+            .fillMaxWidth()
+            .height(250.dp),
+            shape = RoundedCornerShape(16.dp),
+            elevation = CardDefaults.cardElevation(6.dp)
+        ){
+            when{
+                mapBitmap != null -> {
+                    androidx.compose.foundation.Image(
+                        bitmap = mapBitmap!!.asImageBitmap(),
+                        contentDescription = "Offline Map",
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                lat == null || lng == null ->{
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ){
+                        Text("No Coordinates Avaliabel")
+                    }
+                }
+                else -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Loading map…")
+                    }
+                }
             }
         }
 
