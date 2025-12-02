@@ -74,15 +74,6 @@ fun NavGraph(navController : NavHostController) {
             SettingsScreen(navController)
         }
 
-        // Contact routes
-//        composable (BottomNavItem.Contact.route) {
-//            val pvm: PropertyViewModel = viewModel()
-//            val tvm: TenantViewModel = viewModel()
-//            val bvm: BillViewModel = viewModel()
-//
-//            EmailRequestPage(navController, "", pvm, tvm, bvm)
-//        }
-
         composable("contact/{tenantId}") { back ->
             val tenantId = back.arguments?.getString("tenantId") ?: "0"
 

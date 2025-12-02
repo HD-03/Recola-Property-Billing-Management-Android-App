@@ -214,14 +214,6 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
         }
 
         Spacer(Modifier.height(20.dp))
-        Button(
-            onClick = { navController.navigate(BottomNavItem.Contact.route) },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Go to Contacts")
-        }
-
-        Spacer(Modifier.height(12.dp))
 
         Button(onClick = { navController.navigate("addTenant") }) {
             Text("Add New Tenant")
