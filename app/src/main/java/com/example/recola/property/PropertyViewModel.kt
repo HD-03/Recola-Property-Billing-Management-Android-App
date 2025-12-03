@@ -100,6 +100,10 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
         return propertyDAO.getPropertyWithTenants(propertyId)
     }
 
+    fun getPropertyById(id: Int): Flow<PropertyEntity?> {
+        return propertyDAO.get(id)
+    }
+
     fun loadStaticMap(context: Context, lat: Double?, lng: Double?) {
         if (lat == null || lng == null) return
 

@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -129,6 +130,14 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
                             )
 
                             Icon(
+                                imageVector = Icons.Default.Email,
+                                contentDescription = "Contact tenant",
+                                modifier = Modifier.clickable {
+                                    navController.navigate("contact/${tenant.tenantId}")
+                                }
+                            )
+
+                            Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = "Delete tenant",
                                 tint = MaterialTheme.colorScheme.error,
@@ -205,14 +214,6 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
         }
 
         Spacer(Modifier.height(20.dp))
-        Button(
-            onClick = { navController.navigate(BottomNavItem.Contact.route) },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Go to Contacts")
-        }
-
-        Spacer(Modifier.height(12.dp))
 
         Button(onClick = { navController.navigate("addTenant") }) {
             Text("Add New Tenant")

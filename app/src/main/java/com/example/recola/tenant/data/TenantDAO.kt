@@ -30,4 +30,6 @@ interface TenantDAO {
     @Query("SELECT * FROM " + TenantEntity.TABLE_NAME)
     fun getAllWithProperty(): Flow<List<TenantWithProperty>>
 
+    @Query("SELECT * FROM " + TenantEntity.TABLE_NAME + " WHERE tenantId = :id")
+    fun getTenantById(id: Int): Flow<TenantEntity?>
 }

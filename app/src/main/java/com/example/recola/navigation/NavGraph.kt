@@ -10,7 +10,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.NavHostController
 import com.example.recola.bill.BillViewModel
-import com.example.recola.contact.ContactHistoryPage
 import com.example.recola.property.PropertyListScreen
 import com.example.recola.bill.BillsScreen
 import com.example.recola.contact.EmailRequestPage
@@ -75,14 +74,20 @@ fun NavGraph(navController : NavHostController) {
             SettingsScreen(navController)
         }
 
-        // Contact routes
-        composable (BottomNavItem.Contact.route) {
-//            ContactHistoryPage(navController)
+        composable("contact/{tenantId}") { back ->
+            val tenantId = back.arguments?.getString("tenantId") ?: "0"
+
             val pvm: PropertyViewModel = viewModel()
             val tvm: TenantViewModel = viewModel()
             val bvm: BillViewModel = viewModel()
 
-            EmailRequestPage(navController, "", pvm, tvm, bvm)
+            EmailRequestPage(
+                propertyViewModel = pvm,
+                tenantViewModel = tvm,
+                billViewModel = bvm,
+                tenantId = tenantId.toInt()
+            )
         }
+
     }
 }
