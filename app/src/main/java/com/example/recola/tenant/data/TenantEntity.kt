@@ -15,7 +15,7 @@ import com.example.recola.property.data.PropertyEntity
 ])
 data class TenantEntity(
     @PrimaryKey(autoGenerate = true) val tenantId: Int,
-    val propertyId: Int,
+    val propertyId: Int?,
     val forename: String,
     val surname: String,
     val email: String,

@@ -11,5 +11,5 @@ data class TenantWithProperty(
         parentColumn = "propertyId",
         entityColumn = "propertyId"
     )
-    val property: PropertyEntity
+    val property: PropertyEntity?
 )
