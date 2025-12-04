@@ -150,7 +150,13 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
                         Spacer(Modifier.height(4.dp))
 
                         Text("Email: ${tenant.email}", style = MaterialTheme.typography.bodyMedium)
-                        Text("Property: ${property.addressLine1}, ${property.postcode}", style = MaterialTheme.typography.bodyMedium)
+                        val propertyLabel = if (property != null) {
+                            "${property.addressLine1}, ${property.postcode}"
+                        } else {
+                            "No property"
+                        }
+
+                        Text("Property: $propertyLabel", style = MaterialTheme.typography.bodyMedium)
 
                         if (expanded) {
                             Spacer(Modifier.height(12.dp))

@@ -76,7 +76,7 @@ class TenantViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val tenant = TenantEntity(
                 tenantId = 0,
-                propertyId = propertyId ?: 0,
+                propertyId = propertyId,
                 forename = forename,
                 surname = surname,
                 email = email,
