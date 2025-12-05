@@ -8,6 +8,7 @@ import com.example.recola.tenant.data.TenantEntity
 import com.example.recola.tenant.data.relations.TenantWithProperty
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
 
@@ -19,6 +20,8 @@ class TenantViewModel(app: Application) : AndroidViewModel(app) {
 
     private val searchQuery = MutableStateFlow("")
     private val propertyFilter = MutableStateFlow<Int?>(null)
+    val currentPropertyFilter = propertyFilter.asStateFlow()
+
 
 
     fun getTenantsForProperty(propertyId: Int): Flow<List<TenantEntity>> {

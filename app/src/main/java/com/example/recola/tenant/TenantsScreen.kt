@@ -22,14 +22,23 @@ import com.example.recola.property.data.PropertyEntity
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
+fun TenantsScreen(viewModel: TenantViewModel, navController: NavController, initialPropertyId: Int? = null) {
+    LaunchedEffect(initialPropertyId) {
+        if (initialPropertyId != null) {
+            viewModel.setPropertyFilter(initialPropertyId)
+        }
+    }
 
     val tenants by viewModel.filteredTenants.collectAsState(initial = emptyList())
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
 
     var search by remember { mutableStateOf("") }
+
+    val currentPropertyFilter by viewModel.currentPropertyFilter.collectAsState()
+    val selectedProperty: PropertyEntity? =
+        properties.firstOrNull { it.propertyId == currentPropertyFilter }
+
     var expandFilter by remember { mutableStateOf(false) }
-    var selectedProperty by remember { mutableStateOf<PropertyEntity?>(null) }
 
     Column(
         modifier = Modifier
@@ -58,7 +67,8 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
             onExpandedChange = { expandFilter = !expandFilter }
         ) {
             OutlinedTextField(
-                value = selectedProperty?.addressLine1 ?: "All Properties",
+                value = selectedProperty?.let { "${it.addressLine1}, ${it.postcode}" }
+                    ?: "All Properties",
                 onValueChange = {},
                 readOnly = true,
                 label = { Text("Filter by Property") },
@@ -75,7 +85,6 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
                 DropdownMenuItem(
                     text = { Text("All Properties") },
                     onClick = {
-                        selectedProperty = null
                         viewModel.setPropertyFilter(null)
                         expandFilter = false
                     }
@@ -85,7 +94,6 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController) {
                     DropdownMenuItem(
                         text = { Text("${p.addressLine1}, ${p.postcode}") },
                         onClick = {
-                            selectedProperty = p
                             viewModel.setPropertyFilter(p.propertyId)
                             expandFilter = false
                         }
