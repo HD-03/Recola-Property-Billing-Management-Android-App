@@ -11,9 +11,16 @@ import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.data.PropertyWithComputedBills
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.firstOrNull
+
+
+import com.example.recola.tenant.data.TenantDao
+import com.example.recola.tenant.data.TenantEntity
 
 class PropertiesViewModel(app: Application) : AndroidViewModel(app) {
     private val propertyDAO = ReColaDatabase.getDB(app).propertyDAO()
+
+    private val tenantDAO = ReColaDatabase.getDB(app).tenantDao()
 
     var propertiesList = propertyDAO.getAll()
         private set
@@ -44,4 +51,15 @@ class PropertiesViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
     }
+
+    suspend fun getOccupiedProperties(properties: List<PropertyWithComputedBills>) =
+        properties.filter { property ->
+            tenantDAO.getTenantWithProperty(property.propertyId).firstOrNull() != null
+        }
+
+    suspend fun getVacantProperties(properties: List<PropertyWithComputedBills>) =
+        properties.filter { property ->
+            tenantDAO.getTenantWithProperty(property.propertyId).firstOrNull() == null
+        }
+
 }

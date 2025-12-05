@@ -12,10 +12,13 @@ import com.example.recola.property.data.relations.PropertySupplierCrossRef
 import com.example.recola.supplier.data.SupplierEntity
 import com.example.recola.supplier.data.UtilitySupplierEntity
 import com.example.recola.tenant.data.TenantEntity
+import com.example.recola.tenant.data.TenantDao
+
 
 @Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, BillPaymentEntity::class, PropertySupplierCrossRef::class], version = 3, exportSchema = false)
 abstract class ReColaDatabase : RoomDatabase() {
     abstract fun propertyDAO(): PropertyDAO
+    abstract fun tenantDao(): TenantDao
     companion object {
         private const val DB_NAME = "recola_db"
 

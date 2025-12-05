@@ -37,9 +37,17 @@ fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavControlle
 
     val properties by viewModel.propertiesList.collectAsState(initial = emptyList())
 
-    val filteredProperties by viewModel
+    val baseProperties by viewModel
         .getFilteredProperties(searchQuery, selectedFilter)
-        .collectAsState(initial = emptyList<PropertyWithComputedBills>())
+        .collectAsState(initial = emptyList())
+
+    val filteredProperties by produceState(initialValue = baseProperties, selectedFilter, baseProperties) {
+        value = when (selectedFilter) {
+            "Occupied" -> viewModel.getOccupiedProperties(baseProperties)
+            "Vacant" -> viewModel.getVacantProperties(baseProperties)
+            else -> baseProperties
+        }
+    }
 
     Column(
         modifier = Modifier
