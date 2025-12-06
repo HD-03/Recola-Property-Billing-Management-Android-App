@@ -129,7 +129,7 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
 
         Spacer(Modifier.height(16.dp))
 
-        TenantDetails(viewModel, tenants)
+        TenantDetails(viewModel, tenants, nav, propertyId = property?.propertyId)
 
         Spacer(Modifier.height(16.dp))
 
@@ -197,18 +197,20 @@ private fun SupplierDetails() {
 }
 
 @Composable
-private fun TenantDetails(viewModel: PropertyDetailsViewModel, tenants: List<TenantEntity>) {
+private fun TenantDetails(viewModel: PropertyDetailsViewModel, tenants: List<TenantEntity>, navController: NavController, propertyId: Int?) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
     ) {
         Text("Current Tenants", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = {}) {
-            Text("Edit")
-        }
+
         OutlinedButton(
-            onClick = { viewModel.showAddTenantDialog.value = true},
+            onClick = {
+                propertyId?.let {
+                    navController.navigate("tenants?propertyId=$it")
+                }
+            },
             shape = RoundedCornerShape(12.dp)
         ) {
             Icon(Icons.Default.Add, contentDescription = "Add")
