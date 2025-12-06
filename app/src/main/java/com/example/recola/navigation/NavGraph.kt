@@ -1,17 +1,27 @@
 package com.example.recola.navigation
 
+import android.app.Application
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.NavHostController
-import com.example.recola.contact.ContactHistoryPage
-import com.example.recola.property.PropertiesScreen
-import com.example.recola.property.PropertiesViewModel
+import com.example.recola.bill.BillViewModel
+import com.example.recola.property.PropertyListScreen
 import com.example.recola.bill.BillsScreen
+import com.example.recola.contact.EmailRequestPage
 import com.example.recola.property.PropertyDetailsScreen
+import com.example.recola.property.PropertyDetailsViewModel
+import com.example.recola.property.PropertyViewModel
 import com.example.recola.supplier.SuppliersScreen
 import com.example.recola.setting.SettingsScreen
+import com.example.recola.supplier.SupplierViewModel
+import com.example.recola.tenant.AddTenantScreen
+import com.example.recola.tenant.TenantViewModel
+import com.example.recola.tenant.TenantsScreen
 
 
 @Composable
@@ -22,12 +32,19 @@ fun NavGraph(navController : NavHostController) {
     ) {
         // Property routes
         composable(BottomNavItem.Properties.route) { backStackEntry ->
-            val vm: PropertiesViewModel = viewModel()
-            PropertiesScreen(vm, navController)
+            val vm: PropertyViewModel = viewModel()
+            PropertyListScreen(vm, navController)
         }
         composable("properties/{propertyId}") { back ->
-            val id = back.arguments?.getInt("propertyId") ?: 0
-            PropertyDetailsScreen(navController, id)
+            val mapVM: PropertyViewModel = viewModel()
+            val propertyId = back.arguments?.getString("propertyId") ?: "0"
+            val context = LocalContext.current
+            val vm: PropertyDetailsViewModel = viewModel(factory = viewModelFactory {
+                initializer {
+                    PropertyDetailsViewModel(context.applicationContext as Application, propertyId.toInt())
+                }
+            })
+            PropertyDetailsScreen(vm,mapVM,navController)
         }
 
         // Bill routes
@@ -37,17 +54,47 @@ fun NavGraph(navController : NavHostController) {
 
         // Supplier routes
         composable(BottomNavItem.Suppliers.route) {
-            SuppliersScreen(navController)
+            val vm: SupplierViewModel = viewModel()
+            SuppliersScreen(vm, navController)
         }
+
+        // Tenants routes
+        composable(BottomNavItem.Tenants.route) {
+            val vm: TenantViewModel = viewModel()
+            TenantsScreen(vm, navController)
+        }
+        composable("addTenant") {
+            val vm: TenantViewModel = viewModel()
+            AddTenantScreen(vm, navController)
+        }
+
+        composable("tenants?propertyId={propertyId}") { backStackEntry ->
+            val propertyId = backStackEntry.arguments?.getString("propertyId")?.toIntOrNull()
+            val vm: TenantViewModel = viewModel()
+            TenantsScreen(viewModel = vm, navController = navController, initialPropertyId = propertyId)
+        }
+
+
 
         // Setting routes
         composable(BottomNavItem.Settings.route) {
             SettingsScreen(navController)
         }
 
-        // Contact routes
-        composable (BottomNavItem.Contact.route) {
-            ContactHistoryPage(navController)
+        composable("contact/{tenantId}") { back ->
+            val tenantId = back.arguments?.getString("tenantId") ?: "0"
+
+            val pvm: PropertyViewModel = viewModel()
+            val tvm: TenantViewModel = viewModel()
+            val bvm: BillViewModel = viewModel()
+
+            EmailRequestPage(
+                propertyViewModel = pvm,
+                tenantViewModel = tvm,
+                billViewModel = bvm,
+                tenantId = tenantId.toInt()
+            )
         }
+
     }
 }

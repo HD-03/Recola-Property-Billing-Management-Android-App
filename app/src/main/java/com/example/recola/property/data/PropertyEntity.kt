@@ -11,7 +11,11 @@ data class PropertyEntity(
     val addressLine2: String?,
     val postcode: String,
     val imagePath: String?,
-    val notes: String?
+    val notes: String?,
+
+    // These start as null; we fill them after geocoding
+    val latitude: Double?,
+    val longitude: Double?
 ) {
     companion object {
         const val TABLE_NAME = "Property"
