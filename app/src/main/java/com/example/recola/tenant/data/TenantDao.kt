@@ -1,0 +1,27 @@
+package com.example.recola.tenant.data
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import com.example.recola.tenant.data.relations.TenantWithProperty
+import kotlinx.coroutines.flow.Flow
+
+
+@Dao
+interface TenantDao {
+    @Insert
+    suspend fun insert(tenant: TenantEntity)
+
+    @Update
+    suspend fun update(tenant: TenantEntity)
+
+    @Query("SELECT * FROM " + TenantEntity.TABLE_NAME)
+    fun getAll(): Flow<List<TenantEntity>>
+
+    @Transaction
+    @Query("SELECT * FROM " + TenantEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
+    fun getTenantWithProperty(propertyId: Int): Flow<TenantWithProperty?>
+
+}
