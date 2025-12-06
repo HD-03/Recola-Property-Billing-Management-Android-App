@@ -32,22 +32,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.collectAsState
-
 
 
 @Composable
 fun SettingsScreen(navController: NavController) {
-    val viewModel: SettingsViewModel = viewModel()
+    var soundEnabled by remember { mutableStateOf(true) }
+    var vibrationEnabled by remember { mutableStateOf(false) }
+    var volumeLevel by remember { mutableStateOf(0.7f) }
 
-    val soundEnabled by viewModel.soundEnabled.collectAsState()
-    val vibrationEnabled by viewModel.vibrationEnabled.collectAsState()
-    val volumeLevel by viewModel.volumeLevel.collectAsState()
-    val darkModeEnabled by viewModel.darkMode.collectAsState()
-    val highContrastEnabled by viewModel.highContrast.collectAsState()
-    val textScale by viewModel.textScale.collectAsState()
-
+    var darkModeEnabled by remember { mutableStateOf(false) }
+    var highContrastEnabled by remember { mutableStateOf(false) }
+    var textScale by remember { mutableStateOf(1f) }
 
     Column(
         modifier = Modifier
@@ -77,10 +72,7 @@ fun SettingsScreen(navController: NavController) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("Sound Enabled")
-                    Switch(
-                        checked = soundEnabled,
-                        onCheckedChange = { viewModel.setSoundEnabled(it) }
-                    )
+                    Switch(checked = soundEnabled, onCheckedChange = { soundEnabled = it })
                 }
 
                 Spacer(Modifier.height(8.dp))
@@ -91,10 +83,7 @@ fun SettingsScreen(navController: NavController) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("Vibration")
-                    Switch(
-                        checked = vibrationEnabled,
-                        onCheckedChange = { viewModel.setVibrationEnabled(it) }
-                    )
+                    Switch(checked = vibrationEnabled, onCheckedChange = { vibrationEnabled = it })
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -102,7 +91,7 @@ fun SettingsScreen(navController: NavController) {
                 Text("Volume Level: ${(volumeLevel * 100).toInt()}%")
                 Slider(
                     value = volumeLevel,
-                    onValueChange = { viewModel.setVolumeLevel(it) },
+                    onValueChange = { volumeLevel = it },
                     valueRange = 0f..1f
                 )
             }
@@ -125,10 +114,7 @@ fun SettingsScreen(navController: NavController) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("Dark Mode")
-                    Switch(
-                        checked = darkModeEnabled,
-                        onCheckedChange = { viewModel.setDarkMode(it) }
-                    )
+                    Switch(checked = darkModeEnabled, onCheckedChange = { darkModeEnabled = it })
                 }
 
                 Spacer(Modifier.height(8.dp))
@@ -141,9 +127,8 @@ fun SettingsScreen(navController: NavController) {
                     Text("High Contrast")
                     Switch(
                         checked = highContrastEnabled,
-                        onCheckedChange = { viewModel.setHighContrast(it) }
+                        onCheckedChange = { highContrastEnabled = it }
                     )
-
                 }
 
                 Spacer(Modifier.height(16.dp))
@@ -151,7 +136,7 @@ fun SettingsScreen(navController: NavController) {
                 Text("Text Size")
                 Slider(
                     value = textScale,
-                    onValueChange = { viewModel.setTextScale(it) },
+                    onValueChange = { textScale = it },
                     valueRange = 0.5f..1.5f,
                     steps = 4
                 )

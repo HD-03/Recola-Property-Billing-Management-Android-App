@@ -1,9 +1,13 @@
 package com.example.recola.property
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -11,43 +15,27 @@ import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.recola.R
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import com.example.recola.property.data.PropertyWithComputedBills
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import com.example.recola.property.data.PropertyEntity
+import java.io.File
 
 @Composable
-fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavController) {
+fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavController) {
     var searchQuery by remember { mutableStateOf("") }
-
-    var selectedFilter by remember { mutableStateOf("All Properties") }
-    var filterMenuExpanded by remember { mutableStateOf(false) }
 
     val properties by viewModel.propertiesList.collectAsState(initial = emptyList())
 
-    val baseProperties by viewModel
-        .getFilteredProperties(searchQuery, selectedFilter)
-        .collectAsState(initial = emptyList())
-
-    val filteredProperties by produceState(initialValue = baseProperties, selectedFilter, baseProperties) {
-        value = when (selectedFilter) {
-            "Occupied" -> viewModel.getOccupiedProperties(baseProperties)
-            "Vacant" -> viewModel.getVacantProperties(baseProperties)
-            else -> baseProperties
-        }
-    }
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -74,67 +62,16 @@ fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavControlle
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            Box {
-                OutlinedButton(
-                    onClick = { filterMenuExpanded = true },
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Icon(Icons.Default.FilterAlt, contentDescription = "Filter")
-                    Spacer(Modifier.width(4.dp))
-                    Text(selectedFilter)
-                }
-
-                DropdownMenu(
-                    expanded = filterMenuExpanded,
-                    onDismissRequest = { filterMenuExpanded = false }
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("All Properties") },
-                        onClick = {
-                            selectedFilter = "All Properties"
-                            filterMenuExpanded = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Occupied") },
-                        onClick = {
-                            selectedFilter = "Occupied"
-                            filterMenuExpanded = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Vacant") },
-                        onClick = {
-                            selectedFilter = "Vacant"
-                            filterMenuExpanded = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Has Outstanding Bills") },
-                        onClick = {
-                            selectedFilter = "Has Outstanding Bills"
-                            filterMenuExpanded = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Fully Paid") },
-                        onClick = {
-                            selectedFilter = "Fully Paid"
-                            filterMenuExpanded = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("By proximity") },
-                        onClick = {
-                            selectedFilter = "Proximity"
-                            filterMenuExpanded = false
-                        }
-                    )
-                }
-            }
-
             OutlinedButton(
-                onClick = { viewModel.addProperty() },
+                onClick = { /* TODO: implement filter logic */ },
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(Icons.Default.FilterAlt, contentDescription = "Filter")
+                Spacer(Modifier.width(4.dp))
+                Text("Filters")
+            }
+            OutlinedButton(
+                onClick = { showAddDialog = true },
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add")
@@ -142,32 +79,57 @@ fun PropertiesScreen(viewModel: PropertiesViewModel, navController: NavControlle
             }
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            filteredProperties.forEach { p ->
-                PropertyCard(
-                    address = buildString {
-                        append(p.addressLine1)
-                        p.addressLine2?.let { append(", $it") }
-                        append(", ${p.postcode ?: ""}")
-                    },
-                    description = p.notes.orEmpty(),
-                    imageRes = R.drawable.property1,
-                    onClick = { navController.navigate("tenantsBills/${p.propertyId}") }
-                )
+            properties.forEach { p ->
+                item {
+                    PropertyCard(
+                        address = p.addressLine1 + ", " + p.addressLine2 + ", " + p.postcode,
+                        description = p.notes.orEmpty(),
+                        imagePath = p.imagePath.orEmpty(),
+                        onClick = { navController.navigate("properties/${p.propertyId}") }
+                    )
+                }
             }
         }
+        if (showAddDialog) {
+            PropertyAddDialog(
+                viewModel = viewModel,
+                onDismissRequest = { showAddDialog = false },
+                onSubmit = { newProperty ->
+                    viewModel.insertProperty(
+                        PropertyEntity(
+                            propertyId = 0,
+                            addressLine1 = newProperty.addressLine1,
+                            addressLine2 = newProperty.addressLine2,
+                            postcode = newProperty.postcode,
+                            notes = newProperty.notes,
+                            imagePath = newProperty.imageUri?.let { uri ->
+                                saveImagePath(
+                                    context = navController.context,
+                                    uri = uri
+                                )
+                            },
+                            latitude = null,
+                            longitude = null
+                        )
+                    )
+                    showAddDialog = false
+                }
+            )
+        }
+
     }
 }
+
+
 @Composable
 fun PropertyCard(
     address: String,
     description: String,
-    imageRes: Int,
+    imagePath: String,
     onClick: () -> Unit
 ) {
     Card(
@@ -188,14 +150,26 @@ fun PropertyCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // --- Left Image ---
-            Image(
-                painter = painterResource(id = imageRes),
-                contentDescription = "Property image",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(100.dp)
+            val bitmap = getBitmap(imagePath)
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = "Property image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(100.dp)
 
-            )
+                )
+            } else {
+                Image(
+                    painter = painterResource(id = R.drawable.property1),
+                    contentDescription = "Property image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(100.dp)
+
+                )
+            }
 
             Spacer(modifier = Modifier.width(12.dp))
 
@@ -225,4 +199,28 @@ fun PropertyCard(
             }
         }
     }
+}
+
+fun saveImagePath(context: Context, uri: Uri): String? {
+    val inputStream = context.contentResolver.openInputStream(uri) ?: return null
+    val fileName = "property_image_${System.currentTimeMillis()}.jpg"
+    val file = File(context.filesDir, fileName)
+
+    file.outputStream().use { output ->
+        inputStream.copyTo(output)
+    }
+    inputStream.close()
+
+    return file.absolutePath
+}
+
+fun getBitmap(imagePath: String): Bitmap? {
+    var result: Bitmap? = null
+    if (imagePath.isNotEmpty()) {
+        val imgFile = File(imagePath)
+        if (imgFile.exists()) {
+            result = BitmapFactory.decodeFile(imgFile.absolutePath)
+        }
+    }
+    return result
 }
