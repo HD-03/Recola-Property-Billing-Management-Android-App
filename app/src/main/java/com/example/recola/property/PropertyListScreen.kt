@@ -162,7 +162,7 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                     },
                     description = p.notes.orEmpty(),
                     imagePath = p.imagePath ?: "",
-                    onClick = { navController.navigate("tenantsBills/${p.propertyId}") }
+                    onClick = { navController.navigate("tenants?propertyId=${p.propertyId}") }
                 )
             }
         }
