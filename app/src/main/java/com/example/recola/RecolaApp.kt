@@ -30,34 +30,6 @@ fun RecolaApp() {
 
 
     Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(14.dp)
-                                .background(
-                                    color = if (isOnline) Color.Green else Color.Red,
-                                    shape = CircleShape
-                                )
-                                .clickable { isOnline = !isOnline }
-                        )
-
-                        Spacer(Modifier.width(8.dp))
-                        Text("ReCoLA")
-                    }
-                },
-                actions = {
-                    TextButton(onClick = { navController.navigate("signin") }) {
-                        Text("Sign in")
-                    }
-                }
-            )
-
-        },
         bottomBar = {
             BottomNavbar(navController)
         }

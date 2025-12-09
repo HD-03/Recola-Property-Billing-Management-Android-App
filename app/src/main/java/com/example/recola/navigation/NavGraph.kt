@@ -28,7 +28,7 @@ import com.example.recola.tenant.TenantsScreen
 fun NavGraph(navController : NavHostController) {
     NavHost(
         navController = navController,
-        startDestination = BottomNavItem.Properties.route
+        startDestination = BottomNavItem.Bills.route
     ) {
         // Property routes
         composable(BottomNavItem.Properties.route) { backStackEntry ->
