@@ -13,7 +13,7 @@ import com.example.recola.property.data.PropertyEntity
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddTenantScreen(viewModel: TenantViewModel, navController: NavController) {
+fun AddTenantScreen(viewModel: TenantViewModel, navController: NavController, initialPropertyId: Int? = null) {
 
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
 
@@ -24,6 +24,12 @@ fun AddTenantScreen(viewModel: TenantViewModel, navController: NavController) {
 
     var expanded by remember { mutableStateOf(false) }
     var selectedProperty: PropertyEntity? by remember { mutableStateOf(null) }
+
+    LaunchedEffect(initialPropertyId, properties) {
+        if (initialPropertyId != null) {
+            selectedProperty = properties.firstOrNull { it.propertyId == initialPropertyId }
+        }
+    }
 
     Column(
         modifier = Modifier

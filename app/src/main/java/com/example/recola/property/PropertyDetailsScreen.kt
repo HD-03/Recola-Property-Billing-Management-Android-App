@@ -197,7 +197,12 @@ private fun SupplierDetails() {
 }
 
 @Composable
-private fun TenantDetails(viewModel: PropertyDetailsViewModel, tenants: List<TenantEntity>, navController: NavController, propertyId: Int?) {
+private fun TenantDetails(
+    viewModel: PropertyDetailsViewModel,
+    tenants: List<TenantEntity>,
+    navController: NavController,
+    propertyId: Int?
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
@@ -208,7 +213,7 @@ private fun TenantDetails(viewModel: PropertyDetailsViewModel, tenants: List<Ten
         OutlinedButton(
             onClick = {
                 propertyId?.let {
-                    navController.navigate("tenants?propertyId=$it")
+                    navController.navigate("addTenant?propertyId=$it")
                 }
             },
             shape = RoundedCornerShape(12.dp)
@@ -234,12 +239,16 @@ private fun TenantDetails(viewModel: PropertyDetailsViewModel, tenants: List<Ten
                     color = Color.Gray
                 )
             }
-            TextButton(onClick = { viewModel.removeTenant(tenant) }, modifier = Modifier.align(Alignment.End)) {
+            TextButton(
+                onClick = { viewModel.removeTenant(tenant) },
+                modifier = Modifier.align(Alignment.End)
+            ) {
                 Text("Remove", color = Color.Red)
             }
         }
     }
 }
+
 @Composable
 private fun PropertyDetails(property: PropertyEntity?) {
     Text("Property Details", style = MaterialTheme.typography.titleMedium)
