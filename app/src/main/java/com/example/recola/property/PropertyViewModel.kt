@@ -14,12 +14,18 @@ import com.example.recola.property.data.relations.PropertyWithTenants
 import com.example.recola.property.mapLocation.LocalXYZMapRenderer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.example.recola.property.data.PropertyWithComputedBills
+import com.example.recola.tenant.data.TenantDAO
+import com.example.recola.tenant.data.TenantEntity
 
 class PropertyViewModel(app: Application) : AndroidViewModel(app) {
 
     private val propertyDAO = ReColaDatabase.getDB(app).PropertyDAO()
 
+    private val tenantDAO = ReColaDatabase.getDB(app).TenantDAO()
     // Flow<List<PropertyEntity>> – used by list / map screens
     val propertiesList = propertyDAO.getAll()
     val staticMap = MutableStateFlow<Bitmap?>(null)
@@ -115,4 +121,25 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
             staticMap.value = LocalXYZMapRenderer.render(context, lat, lng, zoom, pin)
         }
     }
+
+    fun getFilteredProperties(searchQuery: String?, selectedFilter: String): Flow<List<PropertyWithComputedBills>> {
+        return propertyDAO.getPropertiesWithComputedBills(searchQuery)
+            .map { list ->
+                when (selectedFilter) {
+                    "Has Outstanding Bills" -> list.filter { it.hasOutstandingBills }
+                    "Fully Paid" -> list.filter { !it.hasOutstandingBills }
+                    else -> list
+                }
+            }
+    }
+
+    suspend fun getOccupiedProperties(properties: List<PropertyWithComputedBills>) =
+        properties.filter { property ->
+            tenantDAO.getTenantWithProperty(property.propertyId).firstOrNull() != null
+        }
+
+    suspend fun getVacantProperties(properties: List<PropertyWithComputedBills>) =
+        properties.filter { property ->
+            tenantDAO.getTenantWithProperty(property.propertyId).firstOrNull() == null
+        }
 }
