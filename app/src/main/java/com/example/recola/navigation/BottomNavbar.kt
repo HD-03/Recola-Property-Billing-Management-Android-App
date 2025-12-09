@@ -31,7 +31,7 @@ fun BottomNavbar(navController: NavHostController) {
                     navController.navigate(item.route) {
                         navController.graph.startDestinationRoute?.let { route ->
                             popUpTo(route) {
-                                saveState = true
+                                saveState = false
                             }
                         }
                         launchSingleTop = true

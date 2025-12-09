@@ -63,16 +63,15 @@ fun NavGraph(navController : NavHostController) {
             val vm: TenantViewModel = viewModel()
             TenantsScreen(vm, navController)
         }
-        composable("addTenant") {
-            val vm: TenantViewModel = viewModel()
-            AddTenantScreen(vm, navController)
-        }
 
-        composable("tenants?propertyId={propertyId}") { backStackEntry ->
+        composable("addTenant?propertyId={propertyId}") { backStackEntry ->
             val propertyId = backStackEntry.arguments?.getString("propertyId")?.toIntOrNull()
             val vm: TenantViewModel = viewModel()
-            TenantsScreen(viewModel = vm, navController = navController, initialPropertyId = propertyId)
+            AddTenantScreen(viewModel = vm, navController = navController, initialPropertyId = propertyId)
         }
+
+
+
 
 
 
