@@ -50,6 +50,9 @@ interface PropertyDAO {
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun getPropertyWithSuppliers(propertyId: Int): Flow<PropertyWithSuppliers?>
 
+    @Query("DELETE FROM PropertySupplier WHERE propertyId = :propertyId")
+    suspend fun deletePropertySuppliers(propertyId: Int)
+
     @Transaction
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun getPropertyWithSuppliersAndTenants(propertyId: Int): Flow<PropertyWithSuppliersAndTenants?>
