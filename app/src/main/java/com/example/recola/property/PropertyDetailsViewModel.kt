@@ -30,6 +30,7 @@ class PropertyDetailsViewModel(app: Application, private val propertyId: Int) : 
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val utilitySelections = MutableStateFlow<Map<Utility, Int?>>(emptyMap())
+    val showEditSuppliersDialog = MutableStateFlow(false)
     init {
         viewModelScope.launch {
             propertyWithSuppliersAndTenants.collect { propertyData ->

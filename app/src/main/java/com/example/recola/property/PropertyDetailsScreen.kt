@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -61,6 +62,7 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
     val tenants = propertyWithSuppliersandTenantsState.value?.tenants ?: emptyList()
     val allSuppliers by viewModel.allSuppliers.collectAsState()
     val utilitySelections by viewModel.utilitySelections.collectAsState()
+    val showEditSuppliersDialog by viewModel.showEditSuppliersDialog.collectAsState()
     val bills = listOf("Electricity", "Water", "Internet")
 
     val billSplits = remember { mutableStateListOf(0.33f, 0.33f, 0.34f) }
@@ -131,10 +133,7 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
         UtilitySupplierSection(
             allSuppliers = allSuppliers,
             utilitySelections = utilitySelections,
-            onUtilitySelectionChange = { utility, utilitySupplierId ->
-                viewModel.updateUtilitySelection(utility, utilitySupplierId)
-            },
-            onSave = { viewModel.saveUtilitySuppliers() }
+            onEditClick = { viewModel.showEditSuppliersDialog.value = true }
         )
 
         Spacer(Modifier.height(16.dp))
@@ -196,6 +195,20 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
                     email = email,
                     notes = notes
                 )
+            }
+        )
+    }
+    if (showEditSuppliersDialog) {
+        EditUtilitySuppliersDialog(
+            allSuppliers = allSuppliers,
+            utilitySelections = utilitySelections,
+            onUtilitySelectionChange = { utility, utilitySupplierId ->
+                viewModel.updateUtilitySelection(utility, utilitySupplierId)
+            },
+            onDismissRequest = { viewModel.showEditSuppliersDialog.value = false },
+            onSave = {
+                viewModel.saveUtilitySuppliers()
+                viewModel.showEditSuppliersDialog.value = false
             }
         )
     }
@@ -322,8 +335,7 @@ private fun AddTenantDialog(onDismissRequest: () -> Unit, onSubmit: (forename: S
 private fun UtilitySupplierSection(
     allSuppliers: List<com.example.recola.supplier.data.relations.SupplierWithUtility>,
     utilitySelections: Map<Utility, Int?>,
-    onUtilitySelectionChange: (Utility, Int?) -> Unit,
-    onSave: () -> Unit
+    onEditClick: () -> Unit
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -331,32 +343,50 @@ private fun UtilitySupplierSection(
     ) {
         Text("Utility Suppliers", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.weight(1f))
+
+        OutlinedButton(
+            onClick = onEditClick,
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Icon(Icons.Default.Edit, contentDescription = "Edit")
+            Spacer(Modifier.width(4.dp))
+        }
     }
     Spacer(Modifier.height(8.dp))
 
-    // Display all 5 utilities
     Utility.entries.forEach { utility ->
-        UtilitySupplierCard(
-            utility = utility,
-            allSuppliers = allSuppliers,
-            selectedUtilitySupplierId = utilitySelections[utility],
-            onSelectionChange = { utilitySupplierId ->
-                onUtilitySelectionChange(utility, utilitySupplierId)
+        val selectedSupplier = allSuppliers.find { supplierWithUtility ->
+            supplierWithUtility.utilities.any { it.utilitySupplierId == utilitySelections[utility] }
+        }
+
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+            shape = RoundedCornerShape(12.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    utility.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    selectedSupplier?.supplier?.name ?: "None",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (selectedSupplier == null) Color.Gray else Color.Unspecified
+                )
             }
-        )
-    }
-
-    Spacer(Modifier.height(16.dp))
-
-    Button(
-        onClick = onSave,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Text("Save Utility Suppliers")
+        }
     }
 }
-
 @Composable
 private fun UtilitySupplierCard(
     utility: Utility,
@@ -364,12 +394,10 @@ private fun UtilitySupplierCard(
     selectedUtilitySupplierId: Int?,
     onSelectionChange: (Int?) -> Unit
 ) {
-    // Filter suppliers that offer this utility
     val availableSuppliers = allSuppliers.filter { supplierWithUtility ->
         supplierWithUtility.utilities.any { it.utility == utility }
     }
 
-    // Find the currently selected supplier
     val selectedSupplier = availableSuppliers.find { supplierWithUtility ->
         supplierWithUtility.utilities.any { it.utilitySupplierId == selectedUtilitySupplierId }
     }
@@ -431,6 +459,69 @@ private fun UtilitySupplierCard(
                                 }
                             )
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditUtilitySuppliersDialog(
+    allSuppliers: List<com.example.recola.supplier.data.relations.SupplierWithUtility>,
+    utilitySelections: Map<Utility, Int?>,
+    onUtilitySelectionChange: (Utility, Int?) -> Unit,
+    onDismissRequest: () -> Unit,
+    onSave: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismissRequest) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(600.dp),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+            ) {
+                Text(
+                    "Edit Utility Suppliers",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(16.dp))
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Utility.entries.forEach { utility ->
+                        UtilitySupplierCard(
+                            utility = utility,
+                            allSuppliers = allSuppliers,
+                            selectedUtilitySupplierId = utilitySelections[utility],
+                            onSelectionChange = { utilitySupplierId ->
+                                onUtilitySelectionChange(utility, utilitySupplierId)
+                            }
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    OutlinedButton(onClick = onDismissRequest) {
+                        Text("Cancel")
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = onSave) {
+                        Text("Save")
                     }
                 }
             }
