@@ -14,10 +14,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.recola.landlord.LandlordViewModel
+import com.example.recola.navigation.BottomNavItem
 import com.example.recola.navigation.BottomNavbar
 import com.example.recola.navigation.NavGraph
 
@@ -28,6 +33,8 @@ fun RecolaApp() {
     val navController = rememberNavController()
     var isOnline by remember { mutableStateOf(false) }
 
+    val lvm: LandlordViewModel = viewModel()
+    val landlord by lvm.landlord.collectAsState(initial = null)
 
     Scaffold(
         topBar = {
@@ -63,7 +70,10 @@ fun RecolaApp() {
         }
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
-            NavGraph(navController)
+            if (landlord == null)
+                NavGraph(navController, startDestination = "editLandlord")
+            else
+                NavGraph(navController, startDestination = BottomNavItem.Properties.route)
         }
     }
 }

@@ -13,6 +13,8 @@ import com.example.recola.bill.BillViewModel
 import com.example.recola.property.PropertyListScreen
 import com.example.recola.bill.BillsScreen
 import com.example.recola.contact.EmailRequestPage
+import com.example.recola.landlord.EditLandlordScreen
+import com.example.recola.landlord.LandlordViewModel
 import com.example.recola.property.PropertyDetailsScreen
 import com.example.recola.property.PropertyDetailsViewModel
 import com.example.recola.property.PropertyViewModel
@@ -23,9 +25,8 @@ import com.example.recola.tenant.AddTenantScreen
 import com.example.recola.tenant.TenantViewModel
 import com.example.recola.tenant.TenantsScreen
 
-
 @Composable
-fun NavGraph(navController : NavHostController) {
+fun NavGraph(navController : NavHostController, startDestination: String) {
     NavHost(
         navController = navController,
         startDestination = BottomNavItem.Properties.route
@@ -74,8 +75,6 @@ fun NavGraph(navController : NavHostController) {
             TenantsScreen(viewModel = vm, navController = navController, initialPropertyId = propertyId)
         }
 
-
-
         // Setting routes
         composable(BottomNavItem.Settings.route) {
             SettingsScreen(navController)
@@ -93,6 +92,14 @@ fun NavGraph(navController : NavHostController) {
                 tenantViewModel = tvm,
                 billViewModel = bvm,
                 tenantId = tenantId.toInt()
+            )
+        }
+
+        composable("editLandlord") {
+            val lvm: LandlordViewModel = viewModel()
+            EditLandlordScreen(
+                lvm,
+                onSaved = { navController.popBackStack() }
             )
         }
 

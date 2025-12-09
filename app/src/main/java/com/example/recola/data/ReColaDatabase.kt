@@ -9,6 +9,7 @@ import com.example.recola.bill.data.BillEntity
 import com.example.recola.bill.data.BillPaymentEntity
 import com.example.recola.bill.data.BillDao
 import com.example.recola.bill.data.BillPaymentDao
+import com.example.recola.landlord.data.LandlordDAO
 import com.example.recola.landlord.data.LandlordEntity
 import com.example.recola.property.data.PropertyDAO
 import com.example.recola.property.data.PropertyEntity
@@ -30,6 +31,7 @@ abstract class ReColaDatabase : RoomDatabase() {
     abstract fun SupplierDAO(): SupplierDAO
     abstract fun BillDao(): BillDao
     abstract fun BillPaymentDao(): BillPaymentDao
+    abstract fun LandlordDAO(): LandlordDAO
     companion object {
         private const val DB_NAME = "recola_db"
 
