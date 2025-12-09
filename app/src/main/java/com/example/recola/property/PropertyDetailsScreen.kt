@@ -54,6 +54,7 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
     val property = propertyWithSuppliersandTenantsState.value?.property
     val suppliers = propertyWithSuppliersandTenantsState.value?.suppliers ?: emptyList()
     val tenants = propertyWithSuppliersandTenantsState.value?.tenants ?: emptyList()
+    val allSuppliers by viewModel.allSuppliers.collectAsState()
     val bills = listOf("Electricity", "Water", "Internet")
 
     val billSplits = remember { mutableStateListOf(0.33f, 0.33f, 0.34f) }
@@ -123,8 +124,21 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
 
         Text("Utility Suppliers", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
-        suppliers.forEach { (utility, supplier) ->
-            Text("$utility: $supplier", style = MaterialTheme.typography.bodyMedium)
+
+        if (suppliers.isEmpty()) {
+            Text("No utility suppliers assigned", style = MaterialTheme.typography.bodyMedium)
+        } else {
+            suppliers.forEach { utilitySupplier ->
+               
+                val matchingSupplier = allSuppliers.find { it.supplier.supplierId == utilitySupplier.supplierId }
+
+                if (matchingSupplier != null) {
+                    Text(
+                        "${utilitySupplier.utility.name}: ${matchingSupplier.supplier.name}",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
         }
 
         Spacer(Modifier.height(16.dp))

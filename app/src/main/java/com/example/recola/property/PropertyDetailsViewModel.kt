@@ -24,6 +24,10 @@ class PropertyDetailsViewModel(app: Application, propertyId: Int) : AndroidViewM
         viewModelScope, SharingStarted.WhileSubscribed(5000), null
     )
 
+    val allSuppliers = ReColaDatabase.getDB(app).SupplierDAO().getAllSuppliers()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+
     fun addTenant(propertyId: Int, forename: String, surname: String, email: String, notes: String?) {
         viewModelScope.launch {
             val tenant = TenantEntity(
