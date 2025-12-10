@@ -24,12 +24,13 @@ import com.example.recola.supplier.SupplierViewModel
 import com.example.recola.tenant.AddTenantScreen
 import com.example.recola.tenant.TenantViewModel
 import com.example.recola.tenant.TenantsScreen
+import androidx.core.content.edit
 
 @Composable
 fun NavGraph(navController : NavHostController, startDestination: String) {
     NavHost(
         navController = navController,
-        startDestination = BottomNavItem.Properties.route
+        startDestination = startDestination //BottomNavItem.Properties.route
     ) {
         // Property routes
         composable(BottomNavItem.Properties.route) { backStackEntry ->
@@ -94,6 +95,24 @@ fun NavGraph(navController : NavHostController, startDestination: String) {
                 tenantId = tenantId.toInt()
             )
         }
+
+//        composable("setupLandlord") {
+//            val context = LocalContext.current
+//            val lvm: LandlordViewModel = viewModel()
+//            EditLandlordScreen(
+//                lvm,
+//                onSaved = {
+//                    context.getSharedPreferences("prefs", android.content.Context.MODE_PRIVATE)
+//                        .edit {
+//                            putBoolean("landlord_setup_complete", true)
+//                        }
+//
+//                    navController.navigate(BottomNavItem.Properties.route) {
+//                        popUpTo("setupLandlord") { inclusive = true }
+//                    }
+//                }
+//            )
+//        }
 
         composable("editLandlord") {
             val lvm: LandlordViewModel = viewModel()

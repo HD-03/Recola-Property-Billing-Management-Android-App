@@ -44,4 +44,8 @@ class LandlordViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    suspend fun getLandlordOnce(): LandlordEntity? {
+        return landlordDAO.getOnce()
+    }
 }
