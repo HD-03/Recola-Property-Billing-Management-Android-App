@@ -1,6 +1,5 @@
 package com.example.recola.property.mapLocation
 
-import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,12 +16,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.recola.property.PropertyViewModel
-import com.mapbox.mapboxsdk.Mapbox
-import com.mapbox.mapboxsdk.WellKnownTileServer
-import com.mapbox.mapboxsdk.camera.CameraPosition
-import com.mapbox.mapboxsdk.geometry.LatLng
-import com.mapbox.mapboxsdk.maps.MapView
-import com.mapbox.mapboxsdk.maps.Style
+import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
 
 @Composable
 fun MapSelectionScreen(
@@ -30,39 +28,64 @@ fun MapSelectionScreen(
     onConfirm: () -> Unit
 ) {
     val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        MapLibre.getInstance(context)
+    }
+
     val selectedLat by viewModel.selectedLat.collectAsState()
     val selectedLng by viewModel.selectedLng.collectAsState()
 
-    // for Mapbox offline tile token stuff
-    LaunchedEffect(Unit) {
-        Mapbox.getInstance(
-            context,
-            "dummy-token",
-            WellKnownTileServer.MapLibre
-        )
-    }
-
-    // Create MapView
     val mapView = remember {
         MapView(context).apply {
-            // your style with offline tiles
             getMapAsync { map ->
                 map.setStyle(
                     Style.Builder().fromUri("asset://offline_style.json")
                 ) { style ->
-                    Log.d("MAP", "Offline style loaded")
-                    // Try to center map if coords exist
-                    val lat = selectedLat ?: 53.3843446
-                    val lng = selectedLng ?: -1.4775508
-                    map.setCameraPosition(
-                        CameraPosition.Builder()
-                            .target(LatLng(lat, lng))
-                            .zoom(15.0)
-                            .build()
+
+                    val lat = selectedLat ?: 53.38
+                    val lng = selectedLng ?: -1.47
+
+                    style.addImage(
+                        "marker-icon",
+                        android.graphics.BitmapFactory.decodeResource(
+                            context.resources,
+                            android.R.drawable.ic_menu_mylocation
+                        )
                     )
 
-                    // Listen for taps
+
+                    val markerSource = org.maplibre.android.style.sources.GeoJsonSource(
+                        "marker-source",
+                        org.maplibre.geojson.FeatureCollection.fromFeatures(emptyArray())
+                    )
+                    style.addSource(markerSource)
+
+
+                    style.addLayer(
+                        org.maplibre.android.style.layers.SymbolLayer("marker-layer", "marker-source").apply {
+                            withProperties(
+                                org.maplibre.android.style.layers.PropertyFactory.iconImage("marker-icon"),
+                                org.maplibre.android.style.layers.PropertyFactory.iconSize(1.0f),
+                                org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap(true)
+                            )
+                        }
+                    )
+
+                    map.moveCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            LatLng(lat, lng), 15.0
+                        )
+                    )
                     map.addOnMapClickListener { point ->
+                        //making sure the click and marker work
+                        android.util.Log.d("Clicked_Map", "Clicked: ${point.latitude}")
+
+                        markerSource.setGeoJson(
+                            org.maplibre.geojson.Feature.fromGeometry(
+                                org.maplibre.geojson.Point.fromLngLat(point.longitude, point.latitude)
+                            )
+                        )
                         viewModel.updateSelectedCoords(point.latitude, point.longitude)
                         true
                     }
@@ -71,10 +94,7 @@ fun MapSelectionScreen(
         }
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        // The actual map view
+    Column(Modifier.fillMaxSize()) {
         AndroidView(
             factory = { mapView },
             modifier = Modifier.weight(1f)

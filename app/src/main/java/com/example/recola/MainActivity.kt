@@ -13,18 +13,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.recola.ui.theme.ReCoLATheme
-import com.mapbox.mapboxsdk.Mapbox
-import com.mapbox.mapboxsdk.WellKnownTileServer
+import org.maplibre.android.MapLibre
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        Mapbox.getInstance(
-        this,
-        "dummy-token",
-        WellKnownTileServer.MapLibre
-        )
+        // Initialize MapLibre correctly (no token, no WellKnownTileServer)
+        MapLibre.getInstance(this)
+
         setContent {
             MaterialTheme {
                 RecolaApp()
