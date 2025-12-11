@@ -31,6 +31,9 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     val staticMap = MutableStateFlow<Bitmap?>(null)
     val zoom = 15
 
+    val selectedLat = MutableStateFlow<Double?>(null)
+    val selectedLng = MutableStateFlow<Double?>(null)
+
     /**
      * add property with null latitude/longitude,
      * then geocode  and then update coordinates.
@@ -38,8 +41,15 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     fun insertProperty(property: PropertyEntity) {
         viewModelScope.launch {
 
+            val lat = selectedLat.value
+            val lng = selectedLng.value
+            val propertyToInsert = if(lat != null && lng != null){
+                property.copy(latitude = lat, longitude = lng)
+            }else{
+                property
+            }
             // get generated ID
-            val newId = propertyDAO.insert(property)
+            val newId = propertyDAO.insert(propertyToInsert)
 
             //  Build full address string
             val fullAddress = fullAddressString(
@@ -49,7 +59,9 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
             )
 
             //  geocoding + DB update
-            geocodeAndUpdateCoordinates(newId, fullAddress)
+            if (lat == null || lng == null ) {
+                geocodeAndUpdateCoordinates(newId, fullAddress)
+            }
         }
     }
 
@@ -95,6 +107,16 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
             override fun onError(errorMessage: String?) {
             }
         })
+    }
+
+    fun updateSelectedCoords(lat: Double, lng: Double){
+        selectedLat.value = lat
+        selectedLng.value = lng
+    }
+
+    fun clearSelectedCoords(){
+        selectedLat.value = null
+        selectedLng.value = null
     }
 
     fun getDeviceLocation(onResult: (Double?, Double?) -> Unit){
