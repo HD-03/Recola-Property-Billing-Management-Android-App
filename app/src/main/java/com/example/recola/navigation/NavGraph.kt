@@ -81,6 +81,13 @@ fun NavGraph(navController : NavHostController) {
             )
         }
 
+        composable("addProperty"){
+            AddPropertyScreen(
+                viewModel =  propertyVM,
+                navController = navController
+            )
+        }
+
 
 
         // Setting routes
