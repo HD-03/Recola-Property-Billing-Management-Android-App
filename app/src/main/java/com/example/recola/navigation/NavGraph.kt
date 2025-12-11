@@ -112,15 +112,15 @@ fun NavGraph(navController : NavHostController, startDestination: String) {
 //            )
 //        }
 
-//        composable("editLandlord") {
-//            val lvm: LandlordViewModel = viewModel()
-//            EditLandlordScreen(
-//                lvm,
-//                onSaved = { navController.popBackStack() }
-//            )
-//        }
-
         composable("editLandlord") {
+            val lvm: LandlordViewModel = viewModel()
+            EditLandlordScreen(
+                lvm,
+                onSaved = { navController.popBackStack() }
+            )
+        }
+
+        composable("setupLandlord") {
             val context = LocalContext.current
             val lvm: LandlordViewModel = viewModel(factory = viewModelFactory {
                 initializer {

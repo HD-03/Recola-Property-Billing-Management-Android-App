@@ -41,7 +41,7 @@ fun RecolaApp(setupComplete: Boolean) {
     val startDestination = if (setupComplete)
         BottomNavItem.Bills.route
     else
-        "editLandlord"
+        "setupLandlord"
 
     Scaffold(
         bottomBar = {

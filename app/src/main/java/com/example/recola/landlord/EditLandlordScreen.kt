@@ -1,8 +1,11 @@
 package com.example.recola.landlord
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,9 +29,10 @@ fun EditLandlordScreen(
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
 
-//    val context = LocalContext.current
     val landlordComplete by viewModel.getLandlordComplete.collectAsState(initial = false)
     val landlord by viewModel.landlord.collectAsState(initial = null)
+
+    var showError by remember { mutableStateOf(false) }
 
     LaunchedEffect(landlord) {
         landlord?.let {
@@ -40,6 +44,9 @@ fun EditLandlordScreen(
     }
 
     Column(Modifier.Companion.padding(16.dp)) {
+
+        Text("Your Details", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(16.dp))
 
         OutlinedTextField(
             value = forename,
@@ -58,8 +65,21 @@ fun EditLandlordScreen(
             onValueChange = { phone = it },
             label = { Text("Phone Number") })
 
+        if (showError) {
+            Text(
+                text = "Fill in all the blank fields before saving.",
+                color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+        }
+
         Button(
             onClick = {
+                if (forename.isBlank() || surname.isBlank() || email.isBlank() || phone.isBlank()) {
+                    showError = true
+                    return@Button
+                }
+
                 viewModel.saveLandlord(
                     forename,
                     surname.takeIf { it.isNotBlank() },
@@ -76,4 +96,3 @@ fun EditLandlordScreen(
         }
     }
 }
-
