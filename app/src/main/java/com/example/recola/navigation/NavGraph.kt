@@ -16,6 +16,7 @@ import com.example.recola.contact.EmailRequestPage
 import com.example.recola.property.PropertyDetailsScreen
 import com.example.recola.property.PropertyDetailsViewModel
 import com.example.recola.property.PropertyViewModel
+import com.example.recola.property.mapLocation.MapSelectionScreen
 import com.example.recola.supplier.SuppliersScreen
 import com.example.recola.setting.SettingsScreen
 import com.example.recola.supplier.SupplierViewModel
@@ -26,17 +27,19 @@ import com.example.recola.tenant.TenantsScreen
 
 @Composable
 fun NavGraph(navController : NavHostController) {
+
+    val propertyVM: PropertyViewModel = viewModel()
     NavHost(
         navController = navController,
         startDestination = BottomNavItem.Bills.route
     ) {
         // Property routes
         composable(BottomNavItem.Properties.route) { backStackEntry ->
-            val vm: PropertyViewModel = viewModel()
-            PropertyListScreen(vm, navController)
+
+            PropertyListScreen(propertyVM, navController)
         }
         composable("properties/{propertyId}") { back ->
-            val mapVM: PropertyViewModel = viewModel()
+
             val propertyId = back.arguments?.getString("propertyId") ?: "0"
             val context = LocalContext.current
             val vm: PropertyDetailsViewModel = viewModel(factory = viewModelFactory {
@@ -44,7 +47,7 @@ fun NavGraph(navController : NavHostController) {
                     PropertyDetailsViewModel(context.applicationContext as Application, propertyId.toInt())
                 }
             })
-            PropertyDetailsScreen(vm,mapVM,navController)
+            PropertyDetailsScreen(vm,propertyVM,navController)
         }
 
         // Bill routes
@@ -70,8 +73,14 @@ fun NavGraph(navController : NavHostController) {
             AddTenantScreen(viewModel = vm, navController = navController, initialPropertyId = propertyId)
         }
 
+        //map Selection page
 
-
+        composable("map_select") {
+            MapSelectionScreen(
+                viewModel = propertyVM,
+                onConfirm = { navController.popBackStack() }
+            )
+        }
 
 
 
@@ -82,13 +91,11 @@ fun NavGraph(navController : NavHostController) {
 
         composable("contact/{tenantId}") { back ->
             val tenantId = back.arguments?.getString("tenantId") ?: "0"
-
-            val pvm: PropertyViewModel = viewModel()
             val tvm: TenantViewModel = viewModel()
             val bvm: BillViewModel = viewModel()
 
             EmailRequestPage(
-                propertyViewModel = pvm,
+                propertyViewModel = propertyVM,
                 tenantViewModel = tvm,
                 billViewModel = bvm,
                 tenantId = tenantId.toInt()
