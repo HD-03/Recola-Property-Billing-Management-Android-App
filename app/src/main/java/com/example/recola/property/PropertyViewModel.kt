@@ -119,6 +119,28 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
         selectedLng.value = lng
     }
 
+    fun reverseGeolocation(lat: Double, lng: Double, onResult: (String?, String?) -> Unit){
+        val geocoder = Geocoder(getApplication())
+        geocoder.getFromLocation(lat,lng, 1, object : Geocoder.GeocodeListener{
+            override fun onGeocode(addresses: MutableList<Address>){
+                if (addresses.isEmpty()){
+                    onResult(null,null)
+                    return
+                }
+                val addr = addresses[0]
+                val full_line = addr.getAddressLine(0)
+                val postcode = addr.postalCode
+
+                onResult(full_line, postcode)
+            }
+
+            override fun onError(errorMessage: String?) {
+                onResult(null,null)
+            }
+        })
+    }
+
+
     fun clearSelectedCoords(){
         selectedLat.value = null
         selectedLng.value = null
