@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -175,6 +176,18 @@ fun SettingsScreen(navController: NavController) {
             Icon(Icons.Default.Check, contentDescription = "Save")
             Spacer(Modifier.width(8.dp))
             Text("Save Changes")
+        }
+
+        Spacer(Modifier.height(24.dp))
+
+        Button(
+            onClick = { navController.navigate("editLandlord") },
+            modifier = Modifier.fillMaxWidth(),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+        ) {
+            Icon(Icons.Default.Edit, contentDescription = "Edit")
+            Spacer(Modifier.width(8.dp))
+            Text("Edit Landlord Details")
         }
     }
 }
