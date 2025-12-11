@@ -12,9 +12,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
+val Context.landlordSetupDataStore : DataStore<Preferences> by preferencesDataStore(name="setup_prefs")
+
 class LandlordSetupManager(context: Context) {
-    private val Context.dataStore : DataStore<Preferences> by preferencesDataStore(name="setup_prefs")
-    private val dataStore = context.dataStore
+    private val dataStore = context.landlordSetupDataStore
 
     companion object {
         val landlordSetupCompleteKey = booleanPreferencesKey("landlord_setup_complete_key")

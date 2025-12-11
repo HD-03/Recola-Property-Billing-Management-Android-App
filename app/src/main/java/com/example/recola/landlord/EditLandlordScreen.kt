@@ -1,20 +1,18 @@
 package com.example.recola.landlord
 
-import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.recola.landlord.data.LandlordSetupManager
 import androidx.compose.runtime.collectAsState
 
 
@@ -29,7 +27,17 @@ fun EditLandlordScreen(
     var phone by remember { mutableStateOf("") }
 
 //    val context = LocalContext.current
-    val landlordComplete by viewModel.getLandlordComplete.collectAsState(initial=false)
+    val landlordComplete by viewModel.getLandlordComplete.collectAsState(initial = false)
+    val landlord by viewModel.landlord.collectAsState(initial = null)
+
+    LaunchedEffect(landlord) {
+        landlord?.let {
+            forename = it.forename
+            surname = it.surname ?: ""
+            email = it.emailAddress
+            phone = it.phoneNumber ?: ""
+        }
+    }
 
     Column(Modifier.Companion.padding(16.dp)) {
 

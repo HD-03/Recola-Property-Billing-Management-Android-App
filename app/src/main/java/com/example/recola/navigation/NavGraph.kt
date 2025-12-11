@@ -114,13 +114,32 @@ fun NavGraph(navController : NavHostController, startDestination: String) {
 //            )
 //        }
 
+//        composable("editLandlord") {
+//            val lvm: LandlordViewModel = viewModel()
+//            EditLandlordScreen(
+//                lvm,
+//                onSaved = { navController.popBackStack() }
+//            )
+//        }
+
         composable("editLandlord") {
-            val lvm: LandlordViewModel = viewModel()
+            val context = LocalContext.current
+            val lvm: LandlordViewModel = viewModel(factory = viewModelFactory {
+                initializer {
+                    LandlordViewModel(context.applicationContext as Application)
+                }
+            })
+
             EditLandlordScreen(
                 lvm,
-                onSaved = { navController.popBackStack() }
+                onSaved = {
+                    navController.navigate(BottomNavItem.Properties.route) {
+                        popUpTo("editLandlord") { inclusive = true }
+                    }
+                }
             )
         }
+
 
     }
 }
