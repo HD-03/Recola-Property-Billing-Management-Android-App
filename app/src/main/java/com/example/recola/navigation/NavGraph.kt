@@ -87,11 +87,13 @@ fun NavGraph(navController : NavHostController, startDestination: String) {
             val pvm: PropertyViewModel = viewModel()
             val tvm: TenantViewModel = viewModel()
             val bvm: BillViewModel = viewModel()
+            val lvm: LandlordViewModel = viewModel()
 
             EmailRequestPage(
                 propertyViewModel = pvm,
                 tenantViewModel = tvm,
                 billViewModel = bvm,
+                landlordViewModel = lvm,
                 tenantId = tenantId.toInt()
             )
         }
