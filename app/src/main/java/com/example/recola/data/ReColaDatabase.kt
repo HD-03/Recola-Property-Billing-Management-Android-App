@@ -48,7 +48,9 @@ abstract class ReColaDatabase : RoomDatabase() {
                         val suppliers = listOf(
                             SupplierEntity(0, "Electricity Co", "electric", "contact@electric.com"),
                             SupplierEntity(0, "Water Works", "water", "contact@water.com"),
-                            SupplierEntity(0, "Gas Corp", "gas", "contact@gas.com")
+                            SupplierEntity(0, "Gas Corp", "gas", "contact@gas.com"),
+                            SupplierEntity(0, "Utility God", "all utilities", "contact@utilityGod.com")
+
                         )
                         for (supplier in suppliers) {
                             supplierDao.insertSupplier(supplier)
@@ -57,7 +59,12 @@ abstract class ReColaDatabase : RoomDatabase() {
                         val utilitySuppliers = listOf(
                             UtilitySupplierEntity(0, Utility.Electric, 1),
                             UtilitySupplierEntity(0, Utility.Water, 2),
-                            UtilitySupplierEntity(0, Utility.Gas, 3)
+                            UtilitySupplierEntity(0, Utility.Gas, 3),
+                            UtilitySupplierEntity(0, Utility.Gas, 4),
+                            UtilitySupplierEntity(0, Utility.Water, 4),
+                            UtilitySupplierEntity(0, Utility.Electric, 4),
+                            UtilitySupplierEntity(0, Utility.Telephone, 4),
+                            UtilitySupplierEntity(0, Utility.Broadband, 4)
                         )
 
                         for (utilitySupplier in utilitySuppliers) {
@@ -67,6 +74,9 @@ abstract class ReColaDatabase : RoomDatabase() {
                         val propertyDao = getDB(context).PropertyDAO()
                         val properties = listOf(
                             PropertyEntity(0, "10 Downing St", "London", "SW1A 2AA", null, null, null, null),
+                            PropertyEntity(0, "34 Edward Street", "", "S3 7GB", null, "Student Accommodation", null, null),
+                            PropertyEntity(0, "32 Leavygreave Rd", "Sheffield", "S3 7RD", null, null, null, null),
+                            PropertyEntity(0, "29 Rockingham St", "Sheffield", "S1 4WB", null, null, null, null),
                             PropertyEntity(0, "1600 Pennsylvania Ave", "Washington", "20500", null, null, null, null)
                         )
                         for (property in properties) {

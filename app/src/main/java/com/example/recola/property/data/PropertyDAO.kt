@@ -24,6 +24,21 @@ interface PropertyDAO {
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun get(propertyId: Int): Flow<PropertyEntity?>
 
+    @Query("""
+    SELECT p.*,
+        EXISTS(
+            SELECT 1
+            FROM Bill AS b
+            INNER JOIN BillPayment AS bp ON b.billId = bp.billId
+            WHERE b.propertyId = p.propertyId AND bp.paid = 0
+        ) AS hasOutstandingBills
+    FROM Property p
+    WHERE (:searchQuery IS NULL 
+           OR p.addressLine1 LIKE '%' || :searchQuery || '%'
+           OR p.addressLine2 LIKE '%' || :searchQuery || '%')
+""")
+    fun getPropertiesWithComputedBills(searchQuery: String?): Flow<List<PropertyWithComputedBills>>
+
     @Transaction
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun getPropertyWithTenants(propertyId: Int): Flow<PropertyWithTenants?>
@@ -34,6 +49,9 @@ interface PropertyDAO {
     @Transaction
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun getPropertyWithSuppliers(propertyId: Int): Flow<PropertyWithSuppliers?>
+
+    @Query("DELETE FROM PropertySupplier WHERE propertyId = :propertyId")
+    suspend fun deletePropertySuppliers(propertyId: Int)
 
     @Transaction
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")

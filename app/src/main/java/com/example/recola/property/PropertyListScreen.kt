@@ -8,7 +8,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FilterAlt
@@ -33,9 +35,24 @@ import java.io.File
 fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavController) {
     var searchQuery by remember { mutableStateOf("") }
 
+    var selectedFilter by remember { mutableStateOf("All Properties") }
+    var filterMenuExpanded by remember { mutableStateOf(false) }
+
     val properties by viewModel.propertiesList.collectAsState(initial = emptyList())
 
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
+
+    val baseProperties by viewModel
+        .getFilteredProperties(searchQuery, selectedFilter)
+        .collectAsState(initial = emptyList())
+
+    val filteredProperties by produceState(initialValue = baseProperties, selectedFilter, baseProperties) {
+        value = when (selectedFilter) {
+            "Occupied" -> viewModel.getOccupiedProperties(baseProperties)
+            "Vacant" -> viewModel.getVacantProperties(baseProperties)
+            else -> baseProperties
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -62,14 +79,65 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            OutlinedButton(
-                onClick = { /* TODO: implement filter logic */ },
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Default.FilterAlt, contentDescription = "Filter")
-                Spacer(Modifier.width(4.dp))
-                Text("Filters")
+            Box {
+                OutlinedButton(
+                    onClick = { filterMenuExpanded = true },
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(Icons.Default.FilterAlt, contentDescription = "Filter")
+                    Spacer(Modifier.width(4.dp))
+                    Text(selectedFilter)
+                }
+
+                DropdownMenu(
+                    expanded = filterMenuExpanded,
+                    onDismissRequest = { filterMenuExpanded = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("All Properties") },
+                        onClick = {
+                            selectedFilter = "All Properties"
+                            filterMenuExpanded = false
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Occupied") },
+                        onClick = {
+                            selectedFilter = "Occupied"
+                            filterMenuExpanded = false
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Vacant") },
+                        onClick = {
+                            selectedFilter = "Vacant"
+                            filterMenuExpanded = false
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Has Outstanding Bills") },
+                        onClick = {
+                            selectedFilter = "Has Outstanding Bills"
+                            filterMenuExpanded = false
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Fully Paid") },
+                        onClick = {
+                            selectedFilter = "Fully Paid"
+                            filterMenuExpanded = false
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("By proximity") },
+                        onClick = {
+                            selectedFilter = "Proximity"
+                            filterMenuExpanded = false
+                        }
+                    )
+                }
             }
+
             OutlinedButton(
                 onClick = { showAddDialog = true },
                 shape = RoundedCornerShape(12.dp)
@@ -79,21 +147,26 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
             }
         }
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            properties.forEach { p ->
-                item {
-                    PropertyCard(
-                        address = p.addressLine1 + ", " + p.addressLine2 + ", " + p.postcode,
-                        description = p.notes.orEmpty(),
-                        imagePath = p.imagePath.orEmpty(),
-                        onClick = { navController.navigate("properties/${p.propertyId}") }
-                    )
-                }
+            filteredProperties.forEach { p ->
+                PropertyCard(
+                    address = buildString {
+                        append(p.addressLine1)
+                        p.addressLine2?.let { append(", $it") }
+                        append(", ${p.postcode ?: ""}")
+                    },
+                    description = p.notes.orEmpty(),
+                    imagePath = p.imagePath ?: "",
+                    onClick = { navController.navigate("properties/${p.propertyId}") }
+                )
             }
         }
+
         if (showAddDialog) {
             PropertyAddDialog(
                 viewModel = viewModel,

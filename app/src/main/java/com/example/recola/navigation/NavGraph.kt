@@ -30,7 +30,7 @@ import androidx.core.content.edit
 fun NavGraph(navController : NavHostController, startDestination: String) {
     NavHost(
         navController = navController,
-        startDestination = startDestination //BottomNavItem.Properties.route
+        startDestination = startDestination
     ) {
         // Property routes
         composable(BottomNavItem.Properties.route) { backStackEntry ->
@@ -65,15 +65,11 @@ fun NavGraph(navController : NavHostController, startDestination: String) {
             val vm: TenantViewModel = viewModel()
             TenantsScreen(vm, navController)
         }
-        composable("addTenant") {
-            val vm: TenantViewModel = viewModel()
-            AddTenantScreen(vm, navController)
-        }
 
-        composable("tenants?propertyId={propertyId}") { backStackEntry ->
+        composable("addTenant?propertyId={propertyId}") { backStackEntry ->
             val propertyId = backStackEntry.arguments?.getString("propertyId")?.toIntOrNull()
             val vm: TenantViewModel = viewModel()
-            TenantsScreen(viewModel = vm, navController = navController, initialPropertyId = propertyId)
+            AddTenantScreen(viewModel = vm, navController = navController, initialPropertyId = propertyId)
         }
 
         // Setting routes
@@ -135,7 +131,7 @@ fun NavGraph(navController : NavHostController, startDestination: String) {
             EditLandlordScreen(
                 lvm,
                 onSaved = {
-                    navController.navigate(BottomNavItem.Properties.route) {
+                    navController.navigate(BottomNavItem.Bills.route) {
                         popUpTo("editLandlord") { inclusive = true }
                     }
                 }
