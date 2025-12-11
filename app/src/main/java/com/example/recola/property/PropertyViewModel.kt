@@ -34,6 +34,11 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     val selectedLat = MutableStateFlow<Double?>(null)
     val selectedLng = MutableStateFlow<Double?>(null)
 
+    fun resetForNewProperty() {
+        selectedLat.value = null
+        selectedLng.value = null
+        staticMap.value = null
+    }
     /**
      * add property with null latitude/longitude,
      * then geocode  and then update coordinates.

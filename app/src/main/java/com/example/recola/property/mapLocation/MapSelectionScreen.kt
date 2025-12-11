@@ -48,7 +48,7 @@ fun MapSelectionScreen(
             // your style with offline tiles
             getMapAsync { map ->
                 map.setStyle(
-                    Style.Builder().fromUri("asset:///offline_style.json")
+                    Style.Builder().fromUri("asset://offline_style.json")
                 ) { style ->
                     Log.d("MAP", "Offline style loaded")
                     // Try to center map if coords exist

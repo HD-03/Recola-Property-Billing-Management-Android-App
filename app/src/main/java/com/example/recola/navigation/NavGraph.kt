@@ -2,6 +2,7 @@ package com.example.recola.navigation
 
 import android.app.Application
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -37,7 +38,9 @@ fun NavGraph(navController : NavHostController) {
     ) {
         // Property routes
         composable(BottomNavItem.Properties.route) { backStackEntry ->
-
+            LaunchedEffect(Unit) {
+                propertyVM.resetForNewProperty()
+            }
             PropertyListScreen(propertyVM, navController)
         }
         composable("properties/{propertyId}") { back ->
@@ -76,6 +79,9 @@ fun NavGraph(navController : NavHostController) {
         //map Selection page
 
         composable("map_select") {
+            LaunchedEffect(Unit) {
+                propertyVM.resetForNewProperty()
+            }
             MapSelectionScreen(
                 viewModel = propertyVM,
                 onConfirm = { navController.popBackStack() }
@@ -83,9 +89,10 @@ fun NavGraph(navController : NavHostController) {
         }
 
         composable("addProperty"){
-            AddPropertyScreen(
-                viewModel =  propertyVM,
-                navController = navController
+            LaunchedEffect(Unit) {
+                propertyVM.resetForNewProperty()
+            }
+            AddPropertyScreen(viewModel =  propertyVM, navController = navController
             )
         }
 
