@@ -29,6 +29,7 @@ import com.example.recola.tenant.TenantsScreen
 fun NavGraph(navController : NavHostController) {
 
     val propertyVM: PropertyViewModel = viewModel()
+    val tvm: TenantViewModel = viewModel()
     NavHost(
         navController = navController,
         startDestination = BottomNavItem.Bills.route
@@ -63,14 +64,12 @@ fun NavGraph(navController : NavHostController) {
 
         // Tenants routes
         composable(BottomNavItem.Tenants.route) {
-            val vm: TenantViewModel = viewModel()
-            TenantsScreen(vm, navController)
+            TenantsScreen(tvm, navController)
         }
 
         composable("addTenant?propertyId={propertyId}") { backStackEntry ->
             val propertyId = backStackEntry.arguments?.getString("propertyId")?.toIntOrNull()
-            val vm: TenantViewModel = viewModel()
-            AddTenantScreen(viewModel = vm, navController = navController, initialPropertyId = propertyId)
+            AddTenantScreen(viewModel = tvm, navController = navController, initialPropertyId = propertyId)
         }
 
         //map Selection page
@@ -91,7 +90,6 @@ fun NavGraph(navController : NavHostController) {
 
         composable("contact/{tenantId}") { back ->
             val tenantId = back.arguments?.getString("tenantId") ?: "0"
-            val tvm: TenantViewModel = viewModel()
             val bvm: BillViewModel = viewModel()
 
             EmailRequestPage(
