@@ -2,9 +2,12 @@ package com.example.recola.landlord
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
 import com.example.recola.landlord.data.LandlordEntity
+import com.example.recola.landlord.data.LandlordSetupManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -12,6 +15,15 @@ class LandlordViewModel(app: Application) : AndroidViewModel(app) {
     private val landlordDAO = ReColaDatabase.getDB(app).LandlordDAO()
 
     val landlord: Flow<LandlordEntity?> = landlordDAO.get()
+
+    val dataStore = LandlordSetupManager(app)
+    val getLandlordComplete = dataStore.getLandlordComplete()
+
+    fun saveLandlordComplete() {
+        viewModelScope.launch {
+            dataStore.saveLandlordComplete()
+        }
+    }
 
     fun saveLandlord(
         forename: String,

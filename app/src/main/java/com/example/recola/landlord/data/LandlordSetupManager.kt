@@ -20,7 +20,7 @@ class LandlordSetupManager(context: Context) {
         val landlordSetupCompleteKey = booleanPreferencesKey("landlord_setup_complete_key")
     }
 
-    suspend fun saveLandlordComplete(context: Context) {
+    suspend fun saveLandlordComplete() {
         dataStore.edit { prefs ->
             prefs[landlordSetupCompleteKey] = true
         }

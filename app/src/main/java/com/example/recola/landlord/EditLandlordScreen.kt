@@ -14,6 +14,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.example.recola.landlord.data.LandlordSetupManager
+import androidx.compose.runtime.collectAsState
+
 
 @Composable
 fun EditLandlordScreen(
@@ -25,7 +28,8 @@ fun EditLandlordScreen(
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
 
-    val context = LocalContext.current
+//    val context = LocalContext.current
+    val landlordComplete by viewModel.getLandlordComplete.collectAsState(initial=false)
 
     Column(Modifier.Companion.padding(16.dp)) {
 
@@ -54,10 +58,8 @@ fun EditLandlordScreen(
                     email,
                     phone.takeIf { it.isNotBlank() }
                 )
-
-                val context = null
-                val prefs = context.getSharedPreferences("prefs", Context.MODE_PRIVATE)
-                prefs.edit().putBoolean("landlord_setup_complete", true).apply()
+                if (!landlordComplete)
+                    viewModel.saveLandlordComplete()
 
                 onSaved()
             }
