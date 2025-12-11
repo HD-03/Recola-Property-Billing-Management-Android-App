@@ -16,6 +16,7 @@ import com.example.recola.contact.EmailRequestPage
 import com.example.recola.property.PropertyDetailsScreen
 import com.example.recola.property.PropertyDetailsViewModel
 import com.example.recola.property.PropertyViewModel
+import com.example.recola.property.mapLocation.AddPropertyScreen
 import com.example.recola.property.mapLocation.MapSelectionScreen
 import com.example.recola.supplier.SuppliersScreen
 import com.example.recola.setting.SettingsScreen
