@@ -34,6 +34,8 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     val selectedLat = MutableStateFlow<Double?>(null)
     val selectedLng = MutableStateFlow<Double?>(null)
 
+    val incomingAddress1 = MutableStateFlow<String?>(null)
+    val incomingPostcode = MutableStateFlow<String?>(null)
     fun resetForNewProperty() {
         selectedLat.value = null
         selectedLng.value = null
@@ -119,23 +121,36 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
         selectedLng.value = lng
     }
 
-    fun reverseGeolocation(lat: Double, lng: Double, onResult: (String?, String?) -> Unit){
+    fun setPendingAddress(line1: String?, postcode: String?) {
+        incomingAddress1.value = line1
+        incomingPostcode.value = postcode
+    }
+
+    fun reverseGeocode(lat: Double, lng: Double, onResult: (String?, String?) -> Unit
+    ) {
         val geocoder = Geocoder(getApplication())
-        geocoder.getFromLocation(lat,lng, 1, object : Geocoder.GeocodeListener{
-            override fun onGeocode(addresses: MutableList<Address>){
-                if (addresses.isEmpty()){
-                    onResult(null,null)
+
+        geocoder.getFromLocation(lat, lng, 1, object : Geocoder.GeocodeListener {
+            override fun onGeocode(addresses: MutableList<Address>) {
+                if (addresses.isEmpty()) {
+                    onResult(null, null)
                     return
                 }
-                val addr = addresses[0]
-                val full_line = addr.getAddressLine(0)
-                val postcode = addr.postalCode
 
-                onResult(full_line, postcode)
+                val addr = addresses[0]
+
+                val number = addr.subThoroughfare       // house number
+                val street = addr.thoroughfare          // street name
+                val postcode = addr.postalCode          // postcode
+
+                // Combine into a clean line
+                val addressLine1 = listOfNotNull(number, street).joinToString(" ")
+
+                onResult(addressLine1, postcode)
             }
 
             override fun onError(errorMessage: String?) {
-                onResult(null,null)
+                onResult(null, null)
             }
         })
     }

@@ -34,6 +34,9 @@ fun AddPropertyScreen(viewModel: PropertyViewModel, navController: NavController
     val selectedLat by viewModel.selectedLat.collectAsState()
     val selectedLng by viewModel.selectedLng.collectAsState()
 
+    val autoAddress1 by viewModel.incomingAddress1.collectAsState()
+    val autoPostcode by viewModel.incomingPostcode.collectAsState()
+
     //for house image selection from gallery
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     val imagePickerLauncher = rememberLauncherForActivityResult(
@@ -49,7 +52,7 @@ fun AddPropertyScreen(viewModel: PropertyViewModel, navController: NavController
         Spacer(Modifier.height(16.dp))
 
         OutlinedTextField(
-            value = address1,
+            value = address1.ifEmpty { autoAddress1 ?: "" },
             onValueChange = { address1 = it },
             label = { Text("Address Line 1") },
             modifier = Modifier.fillMaxWidth()
@@ -63,7 +66,7 @@ fun AddPropertyScreen(viewModel: PropertyViewModel, navController: NavController
         )
 
         OutlinedTextField(
-            value = postcode,
+            value = postcode.ifEmpty { autoPostcode ?: "" },
             onValueChange = { postcode = it },
             label = { Text("Postcode") },
             modifier = Modifier.fillMaxWidth()

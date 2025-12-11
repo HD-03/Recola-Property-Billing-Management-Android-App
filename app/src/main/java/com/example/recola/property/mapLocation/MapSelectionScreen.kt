@@ -21,6 +21,8 @@ import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.geojson.Feature
+import org.maplibre.geojson.Point
 
 @Composable
 fun MapSelectionScreen(
@@ -78,15 +80,20 @@ fun MapSelectionScreen(
                         )
                     )
                     map.addOnMapClickListener { point ->
-                        //making sure the click and marker work
-                        android.util.Log.d("Clicked_Map", "Clicked: ${point.latitude}")
+                        val lat = point.latitude
+                        val lng = point.longitude
 
                         markerSource.setGeoJson(
-                            org.maplibre.geojson.Feature.fromGeometry(
-                                org.maplibre.geojson.Point.fromLngLat(point.longitude, point.latitude)
+                            Feature.fromGeometry(
+                                Point.fromLngLat(lng, lat)
                             )
                         )
-                        viewModel.updateSelectedCoords(point.latitude, point.longitude)
+                        viewModel.updateSelectedCoords(lat, lng)
+                        viewModel.reverseGeocode(lat, lng) { line1, postcode ->
+                            android.util.Log.d("ReverseGeo", "Line1=$line1, Postcode=$postcode")
+                            viewModel.setPendingAddress(line1, postcode)
+                        }
+
                         true
                     }
                 }
