@@ -1,6 +1,11 @@
 package com.example.recola.property
 
+import android.graphics.BitmapFactory
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,7 +57,10 @@ import com.example.recola.supplier.data.UtilitySupplierEntity
 import com.example.recola.tenant.data.TenantEntity
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.layout.ContentScale
 import com.example.recola.supplier.data.Utility
+import java.io.File
 
 @Composable
 fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyViewModel, nav: NavController) {
@@ -67,7 +75,30 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
 
     val billSplits = remember { mutableStateListOf(0.33f, 0.33f, 0.34f) }
     val textSplits = remember { mutableStateListOf("33%", "33%", "34%") }
+    val context = LocalContext.current
 
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        uri?.let {
+            try {
+                val inputStream = context.contentResolver.openInputStream(it)
+                val fileName = "property_${property?.propertyId}_${System.currentTimeMillis()}.jpg"
+                val file = File(context.filesDir, fileName)
+
+                inputStream?.use { input ->
+                    file.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+
+                if (property != null) {
+                    viewModel.updatePropertyImage(property, file.absolutePath)
+                }
+            } catch (e: Exception) {
+            }
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -80,16 +111,14 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
         )
         Spacer(Modifier.height(16.dp))
 
-        //map block
         val lat = property?.latitude
         val lng = property?.longitude
-        val context = LocalContext.current
         val mapBitmap by mapVM.staticMap.collectAsState()
 
-        //need to load themm mapss
-        LaunchedEffect(property?.propertyId) {
+
+        LaunchedEffect(property?.propertyId, lat, lng) {
             if (lat != null && lng != null){
-                mapVM.loadStaticMap(context,lat,lng)
+                mapVM.loadStaticMap(context, lat, lng)
             }
         }
 
@@ -112,7 +141,7 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ){
-                        Text("No Coordinates Avaliabel")
+                        Text("No Coordinates Available")
                     }
                 }
                 else -> {
@@ -129,9 +158,11 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
         Spacer(Modifier.height(16.dp))
         PropertyDetails(
             property = property,
+            viewModel = viewModel,
             onUpdateNotes = { prop, notes ->
                 viewModel.updatePropertyNotes(prop, notes)
-            }
+            },
+            onEditImageClick = { imagePickerLauncher.launch("image/*") }
         )
         Spacer(Modifier.height(16.dp))
 
@@ -220,11 +251,6 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
 }
 
 @Composable
-private fun SupplierDetails() {
-
-}
-
-@Composable
 private fun TenantDetails(
     viewModel: PropertyDetailsViewModel,
     tenants: List<TenantEntity>,
@@ -280,14 +306,126 @@ private fun TenantDetails(
 @Composable
 private fun PropertyDetails(
     property: PropertyEntity?,
-    onUpdateNotes: (PropertyEntity, String) -> Unit
+    viewModel: PropertyDetailsViewModel,
+    onUpdateNotes: (PropertyEntity, String) -> Unit,
+    onEditImageClick: () -> Unit
+
 ) {
-    var isEditing by remember { mutableStateOf(false) }
+    var isEditingNotes by remember { mutableStateOf(false) }
+    var isEditingAddress by remember { mutableStateOf(false) }
+
     var editedNotes by remember(property?.notes) { mutableStateOf(property?.notes ?: "") }
+    var editedAddressLine1 by remember(property?.addressLine1) { mutableStateOf(property?.addressLine1 ?: "") }
+    var editedAddressLine2 by remember(property?.addressLine2) { mutableStateOf(property?.addressLine2 ?: "") }
+    var editedPostcode by remember(property?.postcode) { mutableStateOf(property?.postcode ?: "") }
 
     Text("Property Details", style = MaterialTheme.typography.titleMedium)
     Spacer(Modifier.height(8.dp))
-    Text("Address: ${property?.addressLine1}, ${property?.addressLine2 ?: ""} ${property?.postcode}")
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("Image:", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+
+        TextButton(onClick = onEditImageClick) {
+            Text("Change")
+        }
+    }
+
+    if (property?.imagePath != null && property.imagePath.isNotEmpty()) {
+        val bitmap = remember(property.imagePath) {
+            val imgFile = File(property.imagePath)
+            if (imgFile.exists()) {
+                BitmapFactory.decodeFile(imgFile.absolutePath)
+            } else null
+        }
+
+        if (bitmap != null) {
+            Image(
+                painter = BitmapPainter(bitmap.asImageBitmap()),
+                contentDescription = "Property Image",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+            )
+        } else {
+            Text("No image", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+        }
+    } else {
+        Text("No image", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+    }
+
+    Spacer(Modifier.height(8.dp))
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("Address:", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+
+        if (!isEditingAddress) {
+            TextButton(onClick = { isEditingAddress = true }) {
+                Text("Edit")
+            }
+        }
+    }
+
+    if (isEditingAddress) {
+        OutlinedTextField(
+            value = editedAddressLine1,
+            onValueChange = { editedAddressLine1 = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Address Line 1") }
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = editedAddressLine2,
+            onValueChange = { editedAddressLine2 = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Address Line 2 (Optional)") }
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedTextField(
+            value = editedPostcode,
+            onValueChange = { editedPostcode = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Postcode") }
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(
+            horizontalArrangement = Arrangement.End,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            OutlinedButton(onClick = {
+                editedAddressLine1 = property?.addressLine1 ?: ""
+                editedAddressLine2 = property?.addressLine2 ?: ""
+                editedPostcode = property?.postcode ?: ""
+                isEditingAddress = false
+            }) {
+                Text("Cancel")
+            }
+            Spacer(Modifier.width(8.dp))
+            Button(onClick = {
+                if (property != null) {
+                    viewModel.updatePropertyAddress(
+                        property,
+                        editedAddressLine1,
+                        editedAddressLine2.ifBlank { null },
+                        editedPostcode
+                    )
+                    isEditingAddress = false
+                }
+            }) {
+                Text("Save")
+            }
+        }
+    } else {
+        Text("${property?.addressLine1}${property?.addressLine2?.let { ", $it" } ?: ""}, ${property?.postcode}")
+    }
 
     Spacer(Modifier.height(8.dp))
 
@@ -298,14 +436,14 @@ private fun PropertyDetails(
     ) {
         Text("Notes:", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
 
-        if (!isEditing) {
-            TextButton(onClick = { isEditing = true }) {
+        if (!isEditingNotes) {
+            TextButton(onClick = { isEditingNotes = true }) {
                 Text("Edit")
             }
         }
     }
 
-    if (isEditing) {
+    if (isEditingNotes) {
         OutlinedTextField(
             value = editedNotes,
             onValueChange = { editedNotes = it },
@@ -319,7 +457,7 @@ private fun PropertyDetails(
         ) {
             OutlinedButton(onClick = {
                 editedNotes = property?.notes ?: ""
-                isEditing = false
+                isEditingNotes = false
             }) {
                 Text("Cancel")
             }
@@ -327,7 +465,7 @@ private fun PropertyDetails(
             Button(onClick = {
                 if (property != null) {
                     onUpdateNotes(property, editedNotes)
-                    isEditing = false
+                    isEditingNotes = false
                 }
             }) {
                 Text("Save")
@@ -341,7 +479,6 @@ private fun PropertyDetails(
         )
     }
 }
-
 
 @Composable
 private fun AddTenantDialog(onDismissRequest: () -> Unit, onSubmit: (forename: String, surname: String, email: String, notes: String?) -> Unit) {
@@ -386,8 +523,7 @@ private fun AddTenantDialog(onDismissRequest: () -> Unit, onSubmit: (forename: S
                             forenameState.text.toString(),
                             surnameState.text.toString(),
                             emailAddressState.text.toString(),
-                            notesState.text.toString(
-                            )
+                            notesState.text.toString()
                         )
                         onDismissRequest()
                     }) {
@@ -402,6 +538,7 @@ private fun AddTenantDialog(onDismissRequest: () -> Unit, onSubmit: (forename: S
         }
     }
 }
+
 @Composable
 private fun UtilitySupplierSection(
     allSuppliers: List<com.example.recola.supplier.data.relations.SupplierWithUtility>,
@@ -458,6 +595,7 @@ private fun UtilitySupplierSection(
         }
     }
 }
+
 @Composable
 private fun UtilitySupplierCard(
     utility: Utility,
