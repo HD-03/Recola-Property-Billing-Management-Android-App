@@ -77,6 +77,8 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
             .fillMaxSize()
             .padding(16.dp)
     ) {
+        Text("Properties", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(16.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
