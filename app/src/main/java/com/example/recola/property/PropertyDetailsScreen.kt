@@ -127,7 +127,12 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
         }
 
         Spacer(Modifier.height(16.dp))
-        PropertyDetails(property)
+        PropertyDetails(
+            property = property,
+            onUpdateNotes = { prop, notes ->
+                viewModel.updatePropertyNotes(prop, notes)
+            }
+        )
         Spacer(Modifier.height(16.dp))
 
         UtilitySupplierSection(
@@ -273,11 +278,68 @@ private fun TenantDetails(
 }
 
 @Composable
-private fun PropertyDetails(property: PropertyEntity?) {
+private fun PropertyDetails(
+    property: PropertyEntity?,
+    onUpdateNotes: (PropertyEntity, String) -> Unit
+) {
+    var isEditing by remember { mutableStateOf(false) }
+    var editedNotes by remember(property?.notes) { mutableStateOf(property?.notes ?: "") }
+
     Text("Property Details", style = MaterialTheme.typography.titleMedium)
     Spacer(Modifier.height(8.dp))
-    Text("Address: ${property?.addressLine1 }, ${property?.addressLine2 ?: ""} ${property?.postcode}")
-    Text("Notes: ${property?.notes ?: "No additional notes."}")
+    Text("Address: ${property?.addressLine1}, ${property?.addressLine2 ?: ""} ${property?.postcode}")
+
+    Spacer(Modifier.height(8.dp))
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("Notes:", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+
+        if (!isEditing) {
+            TextButton(onClick = { isEditing = true }) {
+                Text("Edit")
+            }
+        }
+    }
+
+    if (isEditing) {
+        OutlinedTextField(
+            value = editedNotes,
+            onValueChange = { editedNotes = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("Add notes...") }
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(
+            horizontalArrangement = Arrangement.End,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            OutlinedButton(onClick = {
+                editedNotes = property?.notes ?: ""
+                isEditing = false
+            }) {
+                Text("Cancel")
+            }
+            Spacer(Modifier.width(8.dp))
+            Button(onClick = {
+                if (property != null) {
+                    onUpdateNotes(property, editedNotes)
+                    isEditing = false
+                }
+            }) {
+                Text("Save")
+            }
+        }
+    } else {
+        Text(
+            editedNotes.ifEmpty { "No additional notes." },
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (editedNotes.isEmpty()) Color.Gray else Color.Unspecified
+        )
+    }
 }
 
 
