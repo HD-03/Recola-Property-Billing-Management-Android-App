@@ -33,6 +33,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +61,7 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
     var selectedFilter by remember { mutableStateOf("Filter") }
     var filterMenuExpanded by remember { mutableStateOf(false) }
 
+
     val baseProperties by viewModel
         .getFilteredProperties(searchQuery, selectedFilter)
         .collectAsState(initial = emptyList())
@@ -71,6 +73,7 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
             else -> baseProperties
         }
     }
+
 
     Column(
         modifier = Modifier
