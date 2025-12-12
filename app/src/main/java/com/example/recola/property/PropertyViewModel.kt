@@ -121,7 +121,7 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
         selectedLng.value = lng
     }
 
-    fun setPendingAddress(line1: String?, postcode: String?) {
+    fun setIncomingAddress(line1: String?, postcode: String?) {
         incomingAddress1.value = line1
         incomingPostcode.value = postcode
     }

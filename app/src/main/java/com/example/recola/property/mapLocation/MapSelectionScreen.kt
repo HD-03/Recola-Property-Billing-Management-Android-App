@@ -91,7 +91,7 @@ fun MapSelectionScreen(
                         viewModel.updateSelectedCoords(lat, lng)
                         viewModel.reverseGeocode(lat, lng) { line1, postcode ->
                             android.util.Log.d("ReverseGeo", "Line1=$line1, Postcode=$postcode")
-                            viewModel.setPendingAddress(line1, postcode)
+                            viewModel.setIncomingAddress(line1, postcode)
                         }
 
                         true

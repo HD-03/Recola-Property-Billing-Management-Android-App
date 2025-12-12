@@ -1,26 +1,49 @@
 package com.example.recola.property
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -28,17 +51,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.recola.R
-import com.example.recola.property.data.PropertyEntity
 import java.io.File
 
 @Composable
 fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavController) {
     var searchQuery by remember { mutableStateOf("") }
 
-    var selectedFilter by remember { mutableStateOf("All Properties") }
+    var selectedFilter by remember { mutableStateOf("Filter") }
     var filterMenuExpanded by remember { mutableStateOf(false) }
-
-    val properties by viewModel.propertiesList.collectAsState(initial = emptyList())
 
     val baseProperties by viewModel
         .getFilteredProperties(searchQuery, selectedFilter)
@@ -83,7 +103,7 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.Default.FilterAlt, contentDescription = "Filter")
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(2.dp))
                     Text(selectedFilter)
                 }
 
@@ -135,33 +155,43 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                     )
                 }
             }
-
+            Spacer(modifier = Modifier.width(8.dp))
             OutlinedButton(
                 onClick = { navController.navigate("addProperty")},
-                shape = RoundedCornerShape(12.dp)
+                shape = CircleShape,
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.size(44.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Add")
-                Spacer(Modifier.width(4.dp))
+                Icon(Icons.Default.Add,
+                    contentDescription = "Add",
+                    modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(3.dp))
+
             }
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(vertical = 8.dp)
         ) {
-            filteredProperties.forEach { p ->
-                PropertyCard(
-                    address = buildString {
-                        append(p.addressLine1)
-                        p.addressLine2?.let { append(", $it") }
-                        append(", ${p.postcode ?: ""}")
-                    },
-                    description = p.notes.orEmpty(),
-                    imagePath = p.imagePath ?: "",
-                    onClick = { navController.navigate("properties/${p.propertyId}") }
-                )
+            items(filteredProperties) { p ->
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    PropertyCard(
+                        address = buildString {
+                            append(p.addressLine1)
+                            p.addressLine2?.let { append(", $it") }
+                            append(", ${p.postcode ?: ""}")
+                        },
+                        description = p.notes.orEmpty(),
+                        imagePath = p.imagePath ?: "",
+                        onClick = { navController.navigate("properties/${p.propertyId}") }
+                    )
+                }
             }
         }
 
@@ -178,84 +208,54 @@ fun PropertyCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(6.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
+        modifier = Modifier.fillMaxWidth(0.9f)
     ) {
-        Row(
-            modifier = Modifier
-                .padding(12.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // --- Left Image ---
+        Column {
+
+            // Image
             val bitmap = getBitmap(imagePath)
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = "Property image",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(100.dp)
 
-                )
-            } else {
-                Image(
-                    painter = painterResource(id = R.drawable.property1),
-                    contentDescription = "Property image",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(100.dp)
-
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            // --- Right Text Column ---
-            Column(
+            Image(
+                painter = bitmap?.let { BitmapPainter(it.asImageBitmap()) }
+                    ?: painterResource(R.drawable.property1),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-            ) {
+                    .height(180.dp)
+                    .clip(
+                        RoundedCornerShape(
+                            topStart = 20.dp,
+                            topEnd = 20.dp
+                        )
+                    )
+            )
+
+            // Text
+            Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = address,
-                    fontSize = 15.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2
                 )
-                Spacer(Modifier.height(6.dp))
+
+                Spacer(modifier = Modifier.height(6.dp))
+
                 Text(
                     text = description,
-                    fontSize = 13.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 3
+                    fontSize = 14.sp,
+                    maxLines = 2,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
     }
-}
-
-fun saveImagePath(context: Context, uri: Uri): String? {
-    val inputStream = context.contentResolver.openInputStream(uri) ?: return null
-    val fileName = "property_image_${System.currentTimeMillis()}.jpg"
-    val file = File(context.filesDir, fileName)
-
-    file.outputStream().use { output ->
-        inputStream.copyTo(output)
-    }
-    inputStream.close()
-
-    return file.absolutePath
 }
 
 fun getBitmap(imagePath: String): Bitmap? {

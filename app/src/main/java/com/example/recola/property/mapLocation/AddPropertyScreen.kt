@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,7 +37,17 @@ fun AddPropertyScreen(viewModel: PropertyViewModel, navController: NavController
 
     val autoAddress1 by viewModel.incomingAddress1.collectAsState()
     val autoPostcode by viewModel.incomingPostcode.collectAsState()
+    LaunchedEffect(autoAddress1) {
+        if (address1.isBlank() && !autoAddress1.isNullOrBlank()) {
+            address1 = autoAddress1!!
+        }
+    }
 
+    LaunchedEffect(autoPostcode) {
+        if (postcode.isBlank() && !autoPostcode.isNullOrBlank()) {
+            postcode = autoPostcode!!
+        }
+    }
     //for house image selection from gallery
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     val imagePickerLauncher = rememberLauncherForActivityResult(
@@ -52,7 +63,7 @@ fun AddPropertyScreen(viewModel: PropertyViewModel, navController: NavController
         Spacer(Modifier.height(16.dp))
 
         OutlinedTextField(
-            value = address1.ifEmpty { autoAddress1 ?: "" },
+            value = address1,
             onValueChange = { address1 = it },
             label = { Text("Address Line 1") },
             modifier = Modifier.fillMaxWidth()
@@ -66,7 +77,7 @@ fun AddPropertyScreen(viewModel: PropertyViewModel, navController: NavController
         )
 
         OutlinedTextField(
-            value = postcode.ifEmpty { autoPostcode ?: "" },
+            value = postcode,
             onValueChange = { postcode = it },
             label = { Text("Postcode") },
             modifier = Modifier.fillMaxWidth()
