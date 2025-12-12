@@ -126,6 +126,12 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
         incomingPostcode.value = postcode
     }
 
+    fun deleteProperty(id: Int) {
+        viewModelScope.launch {
+            propertyDAO.deleteProperty(id)
+        }
+    }
+
     fun reverseGeocode(lat: Double, lng: Double, onResult: (String?, String?) -> Unit
     ) {
         val geocoder = Geocoder(getApplication())
