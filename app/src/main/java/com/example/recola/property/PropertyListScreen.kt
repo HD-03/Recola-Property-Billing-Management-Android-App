@@ -3,6 +3,8 @@ package com.example.recola.property
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
@@ -51,6 +54,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.recola.R
+import com.example.recola.property.data.PropertyEntity
+import com.example.recola.property.data.PropertyWithComputedBills
 import java.io.File
 
 @Composable
@@ -184,6 +189,8 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                     contentAlignment = Alignment.Center
                 ) {
                     PropertyCard(
+                        property = p,
+                        viewModel = viewModel,
                         address = buildString {
                             append(p.addressLine1)
                             p.addressLine2?.let { append(", $it") }
@@ -203,6 +210,8 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
 
 @Composable
 fun PropertyCard(
+    viewModel: PropertyViewModel,
+    property: PropertyWithComputedBills,
     address: String,
     description: String,
     imagePath: String,
@@ -254,6 +263,14 @@ fun PropertyCard(
                     fontSize = 14.sp,
                     maxLines = 2,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Icon(
+                    imageVector = Icons.Filled.Delete,
+                    contentDescription = "Delete Property",
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.clickable {
+                        viewModel.deleteProperty(property.propertyId)
+                    }
                 )
             }
         }
