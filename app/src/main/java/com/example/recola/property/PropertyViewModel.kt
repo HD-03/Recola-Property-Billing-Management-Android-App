@@ -31,6 +31,16 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     val staticMap = MutableStateFlow<Bitmap?>(null)
     val zoom = 15
 
+    val selectedLat = MutableStateFlow<Double?>(null)
+    val selectedLng = MutableStateFlow<Double?>(null)
+
+    val incomingAddress1 = MutableStateFlow<String?>(null)
+    val incomingPostcode = MutableStateFlow<String?>(null)
+    fun resetForNewProperty() {
+        selectedLat.value = null
+        selectedLng.value = null
+        staticMap.value = null
+    }
     /**
      * add property with null latitude/longitude,
      * then geocode  and then update coordinates.
@@ -38,8 +48,15 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     fun insertProperty(property: PropertyEntity) {
         viewModelScope.launch {
 
+            val lat = selectedLat.value
+            val lng = selectedLng.value
+            val propertyToInsert = if(lat != null && lng != null){
+                property.copy(latitude = lat, longitude = lng)
+            }else{
+                property
+            }
             // get generated ID
-            val newId = propertyDAO.insert(property)
+            val newId = propertyDAO.insert(propertyToInsert)
 
             //  Build full address string
             val fullAddress = fullAddressString(
@@ -49,7 +66,9 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
             )
 
             //  geocoding + DB update
-            geocodeAndUpdateCoordinates(newId, fullAddress)
+            if (lat == null || lng == null ) {
+                geocodeAndUpdateCoordinates(newId, fullAddress)
+            }
         }
     }
 
@@ -95,6 +114,51 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
             override fun onError(errorMessage: String?) {
             }
         })
+    }
+
+    fun updateSelectedCoords(lat: Double, lng: Double){
+        selectedLat.value = lat
+        selectedLng.value = lng
+    }
+
+    fun setPendingAddress(line1: String?, postcode: String?) {
+        incomingAddress1.value = line1
+        incomingPostcode.value = postcode
+    }
+
+    fun reverseGeocode(lat: Double, lng: Double, onResult: (String?, String?) -> Unit
+    ) {
+        val geocoder = Geocoder(getApplication())
+
+        geocoder.getFromLocation(lat, lng, 1, object : Geocoder.GeocodeListener {
+            override fun onGeocode(addresses: MutableList<Address>) {
+                if (addresses.isEmpty()) {
+                    onResult(null, null)
+                    return
+                }
+
+                val addr = addresses[0]
+
+                val number = addr.subThoroughfare       // house number
+                val street = addr.thoroughfare          // street name
+                val postcode = addr.postalCode          // postcode
+
+                // Combine into a clean line
+                val addressLine1 = listOfNotNull(number, street).joinToString(" ")
+
+                onResult(addressLine1, postcode)
+            }
+
+            override fun onError(errorMessage: String?) {
+                onResult(null, null)
+            }
+        })
+    }
+
+
+    fun clearSelectedCoords(){
+        selectedLat.value = null
+        selectedLng.value = null
     }
 
     fun getDeviceLocation(onResult: (Double?, Double?) -> Unit){

@@ -46,7 +46,7 @@ object LocalXYZMapRenderer {
         canvas.drawBitmap(
             pin,
             (pinX - pin.width / 2).toFloat(),
-            (pinY - pin.height).toFloat(),
+            (pinY - pin.height/ 2).toFloat(),
             null
         )
 
