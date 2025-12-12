@@ -1,4 +1,5 @@
 package com.example.recola
+
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.foundation.layout.padding
@@ -18,25 +19,65 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.recola.navigation.BottomNavbar
 import com.example.recola.navigation.NavGraph
-
+import com.example.recola.setting.SettingsViewModel
+import com.example.recola.ui.theme.RecolaTheme
+import androidx.compose.runtime.collectAsState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecolaApp() {
+fun RecolaApp(
+    viewModel: SettingsViewModel = viewModel()
+) {
+    val darkMode by viewModel.darkMode.collectAsState()
+    val highContrast by viewModel.highContrast.collectAsState()
+    val textScale by viewModel.textScale.collectAsState()
+
     val navController = rememberNavController()
     var isOnline by remember { mutableStateOf(false) }
+    
+    RecolaTheme(
+        darkTheme = darkMode,
+        highContrast = highContrast,
+        textScale = textScale
+    ) {
+        Scaffold(
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(14.dp)
+                                    .background(
+                                        color = if (isOnline) Color.Green else Color.Red,
+                                        shape = CircleShape
+                                    )
+                                    .clickable { isOnline = !isOnline }
+                            )
 
-
-    Scaffold(
-        bottomBar = {
-            BottomNavbar(navController)
-        }
-    ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
-            NavGraph(navController)
+                            Spacer(Modifier.width(8.dp))
+                            Text("ReCoLA")
+                        }
+                    },
+                    actions = {
+                        TextButton(onClick = { navController.navigate("signin") }) {
+                            Text("Sign in")
+                        }
+                    }
+                )
+            },
+            bottomBar = {
+                BottomNavbar(navController)
+            }
+        ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding)) {
+                NavGraph(navController)
+            }
         }
     }
 }
-
