@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Initialize MapLibre correctly (no token, no WellKnownTileServer)
+        // Initialize MapLibre
         MapLibre.getInstance(this)
 
         setContent {

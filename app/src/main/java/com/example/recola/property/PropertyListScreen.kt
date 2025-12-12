@@ -20,7 +20,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -178,67 +180,50 @@ fun PropertyCard(
 ) {
     Card(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(6.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+            containerColor = MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
+        modifier = Modifier.fillMaxWidth(0.8f) // ← width only
     ) {
-        Row(
-            modifier = Modifier
-                .padding(12.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // --- Left Image ---
+        Column {
+
+            // Image
             val bitmap = getBitmap(imagePath)
-            if (bitmap != null) {
-                Image(
-                    bitmap = bitmap.asImageBitmap(),
-                    contentDescription = "Property image",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(100.dp)
 
-                )
-            } else {
-                Image(
-                    painter = painterResource(id = R.drawable.property1),
-                    contentDescription = "Property image",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(100.dp)
-
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            // --- Right Text Column ---
-            Column(
+            Image(
+                painter = bitmap?.let { BitmapPainter(it.asImageBitmap()) }
+                    ?: painterResource(R.drawable.property1),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
-            ) {
+                    .height(180.dp)
+                    .clip(
+                        RoundedCornerShape(
+                            topStart = 20.dp,
+                            topEnd = 20.dp
+                        )
+                    )
+            )
+
+            // Text
+            Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = address,
-                    fontSize = 15.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2
                 )
-                Spacer(Modifier.height(6.dp))
+
+                Spacer(modifier = Modifier.height(6.dp))
+
                 Text(
                     text = description,
-                    fontSize = 13.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 3
+                    fontSize = 14.sp,
+                    maxLines = 2,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
