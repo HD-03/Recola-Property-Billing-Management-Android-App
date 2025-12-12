@@ -97,17 +97,18 @@ fun EmailRequestPage(
             Dear ${t.forename},
     
             This is a reminder that your ${bl.utility} bill for ${p.addressLine1} is now due:
-    
             - Amount Due: ${String.format(Locale.UK, "£%.2f", bl.amount)}
             - Due Date: ${bl.reminderDate}
     
-            How to Pay:
-            Bank Transfer to: 00-00-00 / 00000000
+            Pay by Bank Transfer to:
+            ${l.forename} ${l.surname}
+            Sort Code: ${l.bankSortCode}
+            Account Number: ${l.bankAccountNumber}
     
             Contact me:
             Email: ${l.emailAddress}
-            Mobile: ${l.phoneNumber ?: ""}
-            Website: recolalandlord.co.uk
+            Mobile: ${l.phoneNumber}
+            Website: ${l.website}
     
             $landlordNotes
     
@@ -306,7 +307,7 @@ fun formatTenantText(tenant: TenantEntity?): String {
 
 fun formatBillText(bill: BillEntity?): String {
     val text = if (bill != null) {
-        "Bill #${bill.billId}, ${String.format(Locale.UK, "£%.2f", bill.amount)}, ${bill.utility}"
+        "${bill.utility}, ${String.format(Locale.UK, "£%.2f", bill.amount)}"
     } else
         ""
     return text
