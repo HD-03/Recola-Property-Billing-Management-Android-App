@@ -82,9 +82,19 @@ class SupplierViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun updateSupplierDetails(id: Int, notes: String, contactEmail: String) {
+    fun updateSupplierDetails(id: Int, notes: String, contactEmail: String, utilities: List<Utility>) {
         viewModelScope.launch {
             dao.updateSupplierDetails(id, notes, contactEmail)
+            dao.deleteUtilityLinksForSupplier(id)
+            utilities.forEach { utility ->
+                dao.insertUtilityLink(
+                    UtilitySupplierEntity(
+                        utilitySupplierId = 0,
+                        utility = utility,
+                        supplierId = id
+                    )
+                )
+            }
         }
     }
 }
