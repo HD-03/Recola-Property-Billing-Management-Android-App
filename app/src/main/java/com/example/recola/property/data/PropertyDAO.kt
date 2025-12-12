@@ -8,7 +8,6 @@ import com.example.recola.property.data.relations.PropertySupplierCrossRef
 import com.example.recola.property.data.relations.PropertyWithSuppliers
 import com.example.recola.property.data.relations.PropertyWithSuppliersAndTenants
 import com.example.recola.property.data.relations.PropertyWithTenants
-import com.example.recola.supplier.data.SupplierEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -24,11 +23,6 @@ interface PropertyDAO {
 
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun get(propertyId: Int): Flow<PropertyEntity?>
-
-    // Delete property by ID
-    @Query("DELETE FROM ${PropertyEntity.TABLE_NAME} WHERE propertyId = :id")
-    suspend fun deleteProperty(id: Int)
-
 
     @Query("""
     SELECT p.*,
