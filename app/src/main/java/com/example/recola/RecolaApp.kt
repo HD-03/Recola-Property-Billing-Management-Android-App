@@ -1,5 +1,4 @@
 package com.example.recola
-
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.foundation.layout.padding
@@ -15,20 +14,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.clickable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.recola.navigation.BottomNavItem
 import com.example.recola.navigation.BottomNavbar
 import com.example.recola.navigation.NavGraph
 import com.example.recola.setting.SettingsViewModel
 import com.example.recola.ui.theme.RecolaTheme
-import androidx.compose.runtime.collectAsState
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RecolaApp(
+fun RecolaApp(setupComplete: Boolean,
     viewModel: SettingsViewModel = viewModel()
 ) {
     val darkMode by viewModel.darkMode.collectAsState()
@@ -37,7 +36,12 @@ fun RecolaApp(
 
     val navController = rememberNavController()
     var isOnline by remember { mutableStateOf(false) }
-    
+
+    val startDestination = if (setupComplete)
+        BottomNavItem.Bills.route
+    else
+        "setupLandlord"
+
     RecolaTheme(
         darkTheme = darkMode,
         highContrast = highContrast,
@@ -63,7 +67,7 @@ fun RecolaApp(
             }
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
-                NavGraph(navController)
+                NavGraph(navController, startDestination)
             }
         }
     }
