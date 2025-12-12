@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -55,7 +57,7 @@ import java.io.File
 fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavController) {
     var searchQuery by remember { mutableStateOf("") }
 
-    var selectedFilter by remember { mutableStateOf("All Properties") }
+    var selectedFilter by remember { mutableStateOf("Filter") }
     var filterMenuExpanded by remember { mutableStateOf(false) }
 
     val baseProperties by viewModel
@@ -101,7 +103,7 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.Default.FilterAlt, contentDescription = "Filter")
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(2.dp))
                     Text(selectedFilter)
                 }
 
@@ -153,13 +155,18 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                     )
                 }
             }
-
+            Spacer(modifier = Modifier.width(8.dp))
             OutlinedButton(
                 onClick = { navController.navigate("addProperty")},
-                shape = RoundedCornerShape(12.dp)
+                shape = CircleShape,
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.size(44.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Add")
-                Spacer(Modifier.width(2.dp))
+                Icon(Icons.Default.Add,
+                    contentDescription = "Add",
+                    modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(3.dp))
+
             }
         }
 
