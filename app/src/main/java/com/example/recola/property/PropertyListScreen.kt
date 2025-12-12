@@ -1,23 +1,42 @@
 package com.example.recola.property
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.recola.R
-import com.example.recola.property.data.PropertyEntity
 import java.io.File
 
 @Composable
@@ -39,8 +57,6 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
 
     var selectedFilter by remember { mutableStateOf("All Properties") }
     var filterMenuExpanded by remember { mutableStateOf(false) }
-
-    val properties by viewModel.propertiesList.collectAsState(initial = emptyList())
 
     val baseProperties by viewModel
         .getFilteredProperties(searchQuery, selectedFilter)
@@ -143,27 +159,32 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add")
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(2.dp))
             }
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(vertical = 8.dp)
         ) {
-            filteredProperties.forEach { p ->
-                PropertyCard(
-                    address = buildString {
-                        append(p.addressLine1)
-                        p.addressLine2?.let { append(", $it") }
-                        append(", ${p.postcode ?: ""}")
-                    },
-                    description = p.notes.orEmpty(),
-                    imagePath = p.imagePath ?: "",
-                    onClick = { navController.navigate("properties/${p.propertyId}") }
-                )
+            items(filteredProperties) { p ->
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    PropertyCard(
+                        address = buildString {
+                            append(p.addressLine1)
+                            p.addressLine2?.let { append(", $it") }
+                            append(", ${p.postcode ?: ""}")
+                        },
+                        description = p.notes.orEmpty(),
+                        imagePath = p.imagePath ?: "",
+                        onClick = { navController.navigate("properties/${p.propertyId}") }
+                    )
+                }
             }
         }
 
@@ -185,7 +206,7 @@ fun PropertyCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        modifier = Modifier.fillMaxWidth(0.8f) // ← width only
+        modifier = Modifier.fillMaxWidth(0.9f)
     ) {
         Column {
 
@@ -228,19 +249,6 @@ fun PropertyCard(
             }
         }
     }
-}
-
-fun saveImagePath(context: Context, uri: Uri): String? {
-    val inputStream = context.contentResolver.openInputStream(uri) ?: return null
-    val fileName = "property_image_${System.currentTimeMillis()}.jpg"
-    val file = File(context.filesDir, fileName)
-
-    file.outputStream().use { output ->
-        inputStream.copyTo(output)
-    }
-    inputStream.close()
-
-    return file.absolutePath
 }
 
 fun getBitmap(imagePath: String): Bitmap? {
