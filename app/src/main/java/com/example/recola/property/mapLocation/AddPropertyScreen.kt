@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.recola.property.PropertyViewModel
@@ -49,11 +50,28 @@ fun AddPropertyScreen(viewModel: PropertyViewModel, navController: NavController
         }
     }
     //for house image selection from gallery
+    val context = LocalContext.current
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
-        selectedImageUri = uri
+        uri?.let {
+            try {
+                val inputStream = context.contentResolver.openInputStream(it)
+                val fileName = "property_${System.currentTimeMillis()}.jpg"
+                val file = java.io.File(context.filesDir, fileName)
+
+                inputStream?.use { input ->
+                    file.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+
+                selectedImageUri = Uri.fromFile(file)
+            } catch (e: Exception) {
+                selectedImageUri = null
+            }
+        }
     }
 
     Column(modifier = Modifier.padding(16.dp)) {
@@ -92,7 +110,6 @@ fun AddPropertyScreen(viewModel: PropertyViewModel, navController: NavController
 
         Spacer(Modifier.height(16.dp))
 
-        // --- NEW: PICK IMAGE BUTTON ---
         Button(
             onClick = { imagePickerLauncher.launch("image/*") },
             modifier = Modifier.fillMaxWidth()
@@ -122,7 +139,7 @@ fun AddPropertyScreen(viewModel: PropertyViewModel, navController: NavController
                     addressLine1 = address1,
                     addressLine2 = address2,
                     postcode = postcode,
-                    imagePath = selectedImageUri?.toString(),
+                    imagePath = selectedImageUri?.path,
                     notes = notes,
                     latitude = selectedLat,
                     longitude = selectedLng
