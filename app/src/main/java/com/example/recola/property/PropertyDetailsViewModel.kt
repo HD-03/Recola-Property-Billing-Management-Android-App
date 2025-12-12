@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
+import com.example.recola.property.data.PropertyEntity
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
 import com.example.recola.supplier.data.Utility
@@ -68,6 +69,12 @@ class PropertyDetailsViewModel(app: Application, private val propertyId: Int) : 
         }
     }
 
+    fun updatePropertyNotes(property: PropertyEntity, newNotes: String) {
+        viewModelScope.launch {
+            val updatedProperty = property.copy(notes = newNotes)
+            propertyDAO.update(updatedProperty)
+        }
+    }
     fun saveUtilitySuppliers() {
         viewModelScope.launch {
             val db = ReColaDatabase.getDB(getApplication())
