@@ -14,6 +14,8 @@ import com.example.recola.bill.BillViewModel
 import com.example.recola.property.PropertyListScreen
 import com.example.recola.bill.BillsScreen
 import com.example.recola.contact.EmailRequestPage
+import com.example.recola.landlord.EditLandlordScreen
+import com.example.recola.landlord.LandlordViewModel
 import com.example.recola.property.PropertyDetailsScreen
 import com.example.recola.property.PropertyDetailsViewModel
 import com.example.recola.property.PropertyViewModel
@@ -26,15 +28,13 @@ import com.example.recola.tenant.AddTenantScreen
 import com.example.recola.tenant.TenantViewModel
 import com.example.recola.tenant.TenantsScreen
 
-
 @Composable
-fun NavGraph(navController : NavHostController) {
-
+fun NavGraph(navController : NavHostController, startDestination: String) {
     val propertyVM: PropertyViewModel = viewModel()
     val tvm: TenantViewModel = viewModel()
     NavHost(
         navController = navController,
-        startDestination = BottomNavItem.Bills.route
+        startDestination = startDestination
     ) {
         // Property routes
         composable(BottomNavItem.Properties.route) { backStackEntry ->
@@ -106,14 +106,41 @@ fun NavGraph(navController : NavHostController) {
         composable("contact/{tenantId}") { back ->
             val tenantId = back.arguments?.getString("tenantId") ?: "0"
             val bvm: BillViewModel = viewModel()
+            val lvm: LandlordViewModel = viewModel()
 
             EmailRequestPage(
                 propertyViewModel = propertyVM,
                 tenantViewModel = tvm,
                 billViewModel = bvm,
+                landlordViewModel = lvm,
                 tenantId = tenantId.toInt()
             )
         }
 
+        composable("editLandlord") {
+            val lvm: LandlordViewModel = viewModel()
+            EditLandlordScreen(
+                lvm,
+                onSaved = { navController.popBackStack() }
+            )
+        }
+
+        composable("setupLandlord") {
+            val context = LocalContext.current
+            val lvm: LandlordViewModel = viewModel(factory = viewModelFactory {
+                initializer {
+                    LandlordViewModel(context.applicationContext as Application)
+                }
+            })
+
+            EditLandlordScreen(
+                lvm,
+                onSaved = {
+                    navController.navigate(BottomNavItem.Bills.route) {
+                        popUpTo("editLandlord") { inclusive = true }
+                    }
+                }
+            )
+        }
     }
 }

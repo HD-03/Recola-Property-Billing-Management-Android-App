@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.recola.bill.BillViewModel
 import com.example.recola.bill.data.BillEntity
+import com.example.recola.landlord.LandlordViewModel
 import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.PropertyViewModel
 import com.example.recola.tenant.data.TenantEntity
@@ -55,11 +56,14 @@ fun EmailRequestPage(
     propertyViewModel: PropertyViewModel,
     tenantViewModel: TenantViewModel,
     billViewModel: BillViewModel,
+    landlordViewModel: LandlordViewModel,
     tenantId: Int
 ) {
     var selectedBill by remember { mutableStateOf<BillEntity?>(null)}
 
     val tenant by tenantViewModel.getTenantById(tenantId).collectAsState(initial = null)
+
+    val landlord by landlordViewModel.landlord.collectAsState(initial = null)
 
     val propertyId = tenant?.propertyId
 
@@ -69,9 +73,6 @@ fun EmailRequestPage(
         else
             flowOf<PropertyEntity?>(null)
     ).collectAsState(initial = null)
-
-    Log.d("selected tenant","Selected tenant: $tenant")
-    Log.d("selected property","Selected property: $property")
 
     val tenantBills by billViewModel.getBillsForTenant(tenantId).collectAsState(initial = emptyList())
 
@@ -85,12 +86,13 @@ fun EmailRequestPage(
 
     var landlordNotes by remember { mutableStateOf("") }
 
-    val emailPreview = remember(property, tenant, selectedBill, landlordNotes) {
+    val emailPreview = remember(property, tenant, selectedBill, landlord, landlordNotes) {
         val p = property
         val t = tenant
         val bl = selectedBill
+        val l = landlord
 
-        if (p != null && t != null && bl != null) {
+        if (p != null && t != null && bl != null && l != null) {
             """
             Dear ${t.forename},
     
@@ -103,14 +105,14 @@ fun EmailRequestPage(
             Bank Transfer to: 00-00-00 / 00000000
     
             Contact me:
-            Email: landlord@email.com
-            Mobile: 07123 456789
+            Email: ${l.emailAddress}
+            Mobile: ${l.phoneNumber ?: ""}
             Website: recolalandlord.co.uk
     
             $landlordNotes
     
             Regards,
-            Your Landlord
+            ${l.forename}
             """.trimIndent()
         } else {
             "Select a bill to preview the email."
