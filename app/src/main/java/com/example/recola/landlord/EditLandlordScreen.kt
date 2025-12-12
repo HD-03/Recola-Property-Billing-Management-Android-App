@@ -28,6 +28,9 @@ fun EditLandlordScreen(
     var surname by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
+    var website by remember { mutableStateOf("") }
+    var bankAccountNumber by remember { mutableStateOf("") }
+    var bankSortCode by remember { mutableStateOf("") }
 
     val landlordComplete by viewModel.getLandlordComplete.collectAsState(initial = false)
     val landlord by viewModel.landlord.collectAsState(initial = null)
@@ -37,9 +40,12 @@ fun EditLandlordScreen(
     LaunchedEffect(landlord) {
         landlord?.let {
             forename = it.forename
-            surname = it.surname ?: ""
+            surname = it.surname
             email = it.emailAddress
-            phone = it.phoneNumber ?: ""
+            phone = it.phoneNumber
+            website = it.website
+            bankAccountNumber = it.bankAccountNumber
+            bankSortCode = it.bankSortCode
         }
     }
 
@@ -64,6 +70,18 @@ fun EditLandlordScreen(
             value = phone,
             onValueChange = { phone = it },
             label = { Text("Phone Number") })
+        OutlinedTextField(
+            value = website,
+            onValueChange = { website = it },
+            label = { Text("Website") })
+        OutlinedTextField(
+            value = bankAccountNumber,
+            onValueChange = { bankAccountNumber = it },
+            label = { Text("Bank Account Number") })
+        OutlinedTextField(
+            value = bankSortCode,
+            onValueChange = { bankSortCode = it },
+            label = { Text("Bank Sort Code") })
 
         if (showError) {
             Text(
@@ -75,16 +93,26 @@ fun EditLandlordScreen(
 
         Button(
             onClick = {
-                if (forename.isBlank() || surname.isBlank() || email.isBlank() || phone.isBlank()) {
+                if (
+                    forename.isBlank() ||
+                    surname.isBlank() ||
+                    email.isBlank() ||
+                    phone.isBlank() ||
+                    website.isBlank() ||
+                    bankAccountNumber.isBlank() ||
+                    bankSortCode.isBlank()) {
                     showError = true
                     return@Button
                 }
 
                 viewModel.saveLandlord(
                     forename,
-                    surname.takeIf { it.isNotBlank() },
+                    surname,
                     email,
-                    phone.takeIf { it.isNotBlank() }
+                    phone,
+                    website,
+                    bankAccountNumber,
+                    bankSortCode
                 )
                 if (!landlordComplete)
                     viewModel.saveLandlordComplete()

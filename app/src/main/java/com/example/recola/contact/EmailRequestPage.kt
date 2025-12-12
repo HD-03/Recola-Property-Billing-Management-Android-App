@@ -106,8 +106,8 @@ fun EmailRequestPage(
     
             Contact me:
             Email: ${l.emailAddress}
-            Mobile: ${l.phoneNumber ?: ""}
-            Website: recolalandlord.co.uk
+            Mobile: ${l.phoneNumber}
+            Website: ${l.website}
     
             $landlordNotes
     

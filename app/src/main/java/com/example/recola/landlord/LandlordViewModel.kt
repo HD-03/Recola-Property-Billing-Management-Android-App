@@ -25,9 +25,12 @@ class LandlordViewModel(app: Application) : AndroidViewModel(app) {
 
     fun saveLandlord(
         forename: String,
-        surname: String?,
+        surname: String,
         email: String,
-        phone: String?
+        phone: String,
+        website: String,
+        bankAccountNumber: String,
+        bankSortCode: String
     ) {
         viewModelScope.launch {
             val existingLandlord = landlordDAO.getOnce()
@@ -39,7 +42,10 @@ class LandlordViewModel(app: Application) : AndroidViewModel(app) {
                         forename = forename,
                         surname = surname,
                         emailAddress = email,
-                        phoneNumber = phone
+                        phoneNumber = phone,
+                        website = website,
+                        bankAccountNumber = bankAccountNumber,
+                        bankSortCode = bankSortCode
                     )
                 )
             } else {
@@ -48,14 +54,13 @@ class LandlordViewModel(app: Application) : AndroidViewModel(app) {
                         forename = forename,
                         surname = surname,
                         emailAddress = email,
-                        phoneNumber = phone
+                        phoneNumber = phone,
+                        website = website,
+                        bankAccountNumber = bankAccountNumber,
+                        bankSortCode = bankSortCode
                     )
                 )
             }
         }
-    }
-
-    suspend fun getLandlordOnce(): LandlordEntity? {
-        return landlordDAO.getOnce()
     }
 }
