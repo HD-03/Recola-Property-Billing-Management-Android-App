@@ -164,18 +164,6 @@ fun SettingsScreen(navController: NavController) {
                 )
             }
         }
-
-        Spacer(Modifier.height(24.dp))
-
-        Button(
-            onClick = { /* TODO: Save or persist settings */ },
-            modifier = Modifier.fillMaxWidth(),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-        ) {
-            Icon(Icons.Default.Check, contentDescription = "Save")
-            Spacer(Modifier.width(8.dp))
-            Text("Save Changes")
-        }
     }
 }
 
