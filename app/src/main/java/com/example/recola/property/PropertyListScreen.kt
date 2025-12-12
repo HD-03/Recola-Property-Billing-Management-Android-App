@@ -40,8 +40,6 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
 
     val properties by viewModel.propertiesList.collectAsState(initial = emptyList())
 
-    var showAddDialog by rememberSaveable { mutableStateOf(false) }
-
     val baseProperties by viewModel
         .getFilteredProperties(searchQuery, selectedFilter)
         .collectAsState(initial = emptyList())
@@ -139,7 +137,7 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
             }
 
             OutlinedButton(
-                onClick = { showAddDialog = true },
+                onClick = { navController.navigate("addProperty")},
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Add")
@@ -165,33 +163,6 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                     onClick = { navController.navigate("properties/${p.propertyId}") }
                 )
             }
-        }
-
-        if (showAddDialog) {
-            PropertyAddDialog(
-                viewModel = viewModel,
-                onDismissRequest = { showAddDialog = false },
-                onSubmit = { newProperty ->
-                    viewModel.insertProperty(
-                        PropertyEntity(
-                            propertyId = 0,
-                            addressLine1 = newProperty.addressLine1,
-                            addressLine2 = newProperty.addressLine2,
-                            postcode = newProperty.postcode,
-                            notes = newProperty.notes,
-                            imagePath = newProperty.imageUri?.let { uri ->
-                                saveImagePath(
-                                    context = navController.context,
-                                    uri = uri
-                                )
-                            },
-                            latitude = null,
-                            longitude = null
-                        )
-                    )
-                    showAddDialog = false
-                }
-            )
         }
 
     }

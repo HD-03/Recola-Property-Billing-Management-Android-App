@@ -64,6 +64,7 @@ dependencies {
     // Navigation
     implementation(libs.androidx.navigation.compose)
     implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation("org.maplibre.gl:android-sdk:12.3.0")
 
 // Lifecycle / ViewModel
     implementation(libs.androidx.lifecycle.runtime.ktx)

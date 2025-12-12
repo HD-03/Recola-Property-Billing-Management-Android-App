@@ -1,0 +1,19 @@
+{
+  "version": 8,
+  "sources": {
+    "offline": {
+      "type": "raster",
+      "tiles": [
+        "asset://xyz_tiles/{z}/{x}/{y}.png"
+      ],
+      "tileSize": 256
+    }
+  },
+  "layers": [
+    {
+      "id": "offline",
+      "type": "raster",
+      "source": "offline"
+    }
+  ]
+}
