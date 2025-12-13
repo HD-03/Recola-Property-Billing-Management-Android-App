@@ -1,7 +1,11 @@
 package com.example.recola.property
 
+import android.Manifest
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,30 +55,65 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.recola.R
+import com.example.recola.property.data.PropertyWithComputedBills
 import java.io.File
 import androidx.compose.material3.IconButton
-import com.example.recola.property.data.PropertyWithComputedBills
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 
 
 @Composable
 fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavController) {
+
     var searchQuery by remember { mutableStateOf("") }
 
     var selectedFilter by remember { mutableStateOf("Filter") }
     var filterMenuExpanded by remember { mutableStateOf(false) }
+    val deviceLat by viewModel.deviceLat.collectAsState()
+    val deviceLng by viewModel.deviceLng.collectAsState()
+
+    //needs to be called to get the devices location
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            if (granted) {
+                viewModel.fetchDeviceLocation()
+            }else{
+                viewModel.deviceLat.value = 53.3806626
+                viewModel.deviceLng.value = -1.4702278
+            }
+        }
+
+    LaunchedEffect(Unit) {
+        permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
+
+
 
     val baseProperties by viewModel
         .getFilteredProperties(searchQuery, selectedFilter)
         .collectAsState(initial = emptyList())
 
-    val filteredProperties by produceState(initialValue = baseProperties, selectedFilter, baseProperties) {
+    val filteredProperties by produceState(
+        initialValue = baseProperties,
+        selectedFilter,
+        baseProperties,
+        deviceLat,
+        deviceLng
+    ) {
         value = when (selectedFilter) {
             "Occupied" -> viewModel.getOccupiedProperties(baseProperties)
+
             "Vacant" -> viewModel.getVacantProperties(baseProperties)
+
+            "By Proximity" -> viewModel.filterPropertyByDist(baseProperties,deviceLat,deviceLng)
+
             else -> baseProperties
         }
     }
+
 
     Column(
         modifier = Modifier
@@ -153,9 +192,9 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("By proximity") },
+                        text = { Text("By Proximity") },
                         onClick = {
-                            selectedFilter = "Proximity"
+                            selectedFilter = "By Proximity"
                             filterMenuExpanded = false
                         }
                     )
@@ -183,6 +222,8 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
             contentPadding = PaddingValues(vertical = 8.dp)
         ) {
             items(filteredProperties) { p ->
+                Log.d("DEBUG", "lat=${p.latitude}, lng=${p.longitude}")
+
                 Box(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center

@@ -9,9 +9,7 @@ import android.location.Geocoder
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
-import com.example.recola.property.data.PropertyDAO
 import com.example.recola.property.data.PropertyEntity
-import com.example.recola.property.data.relations.PropertyWithTenants
 import com.example.recola.property.mapLocation.LocalXYZMapRenderer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,14 +17,18 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import com.example.recola.property.data.PropertyWithComputedBills
-import com.example.recola.tenant.data.TenantDAO
-import com.example.recola.tenant.data.TenantEntity
+import android.location.Location
+import android.util.Log
+import com.google.android.gms.location.LocationServices
+import kotlin.math.*
+
 
 class PropertyViewModel(app: Application) : AndroidViewModel(app) {
 
     private val propertyDAO = ReColaDatabase.getDB(app).PropertyDAO()
 
     private val tenantDAO = ReColaDatabase.getDB(app).TenantDAO()
+
     // Flow<List<PropertyEntity>> – used by list / map screens
     val propertiesList = propertyDAO.getAll()
     val staticMap = MutableStateFlow<Bitmap?>(null)
@@ -37,11 +39,16 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
 
     val incomingAddress1 = MutableStateFlow<String?>(null)
     val incomingPostcode = MutableStateFlow<String?>(null)
+
+    val deviceLat = MutableStateFlow<Double?>(null)
+
+    val deviceLng = MutableStateFlow<Double?>(null)
     fun resetForNewProperty() {
         selectedLat.value = null
         selectedLng.value = null
         staticMap.value = null
     }
+
     /**
      * add property with null latitude/longitude,
      * then geocode  and then update coordinates.
@@ -51,9 +58,9 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
 
             val lat = selectedLat.value
             val lng = selectedLng.value
-            val propertyToInsert = if(lat != null && lng != null){
+            val propertyToInsert = if (lat != null && lng != null) {
                 property.copy(latitude = lat, longitude = lng)
-            }else{
+            } else {
                 property
             }
             // get generated ID
@@ -67,15 +74,12 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
             )
 
             //  geocoding + DB update
-            if (lat == null || lng == null ) {
+            if (lat == null || lng == null) {
                 geocodeAndUpdateCoordinates(newId, fullAddress)
             }
         }
     }
 
-    /**
-     * Build clean, geocoder-safe full address string.
-     */
     fun fullAddressString(address1: String, address2: String?, postcode: String): String {
         val parts = mutableListOf<String>()
 
@@ -90,9 +94,7 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
         return parts.joinToString(", ")
     }
 
-    /**
-     * Uses geocoder API and updates DB with lat and longitude.
-     */
+    // uses Geocoder to get the latitude from the address
     fun geocodeAndUpdateCoordinates(propertyId: Long, fullAddress: String) {
         val app = getApplication<Application>()
         val geocoder = Geocoder(app)
@@ -117,7 +119,7 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
         })
     }
 
-    fun updateSelectedCoords(lat: Double, lng: Double){
+    fun updateSelectedCoords(lat: Double, lng: Double) {
         selectedLat.value = lat
         selectedLng.value = lng
     }
@@ -127,7 +129,8 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
         incomingPostcode.value = postcode
     }
 
-    fun reverseGeocode(lat: Double, lng: Double, onResult: (String?, String?) -> Unit
+    fun reverseGeocode(
+        lat: Double, lng: Double, onResult: (String?, String?) -> Unit
     ) {
         val geocoder = Geocoder(getApplication())
 
@@ -157,18 +160,62 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     }
 
 
-    fun clearSelectedCoords(){
-        selectedLat.value = null
-        selectedLng.value = null
+    fun fetchDeviceLocation() {
+        val client = LocationServices
+            .getFusedLocationProviderClient(getApplication<Application>())
+
+        try {
+            client.lastLocation.addOnSuccessListener { location ->
+                if (location != null) {
+                    deviceLat.value = location.latitude
+                    deviceLng.value = location.longitude
+
+                    Log.d(
+                        "DEVICE_LOC",
+                        "LIVE lat=${location.latitude}, lng=${location.longitude}"
+                    )
+                } else {
+                    Log.w("DEVICE_LOC", "Location is null")
+                }
+            }
+        } catch (e: SecurityException) {
+            Log.e("DEVICE_LOC", "Permission missing", e)
+        }
     }
 
-    fun getDeviceLocation(onResult: (Double?, Double?) -> Unit){
-        val service = GeoLocationService(getApplication())
-        service.getCurrentLocation(onResult)
+
+    fun euclideanDist(lat: Double, lng: Double, deviceLat: Double, deviceLng: Double): Double {
+        return sqrt((lat - deviceLat).pow(2) + (lng - deviceLng).pow(2))
     }
 
-    fun getPropertyWithTenants(propertyId: Int): Flow<PropertyWithTenants?> {
-        return propertyDAO.getPropertyWithTenants(propertyId)
+    fun filterPropertyByDist(
+        properties: List<PropertyWithComputedBills>,
+        deviceLat: Double?,
+        deviceLng: Double?
+    ): List<PropertyWithComputedBills> {
+
+        if (deviceLat == null || deviceLng == null) {
+            Log.d("PROXIMITY", "Device location missing")
+            return properties
+        }
+
+        return properties
+            .filter { it.latitude != null && it.longitude != null }
+            .sortedBy { item ->
+                val distance = euclideanDist(
+                    item.latitude!!,
+                    item.longitude!!,
+                    deviceLat,
+                    deviceLng
+                )
+
+                Log.d(
+                    "DISTANCE_CHECK",
+                    "id=${item.propertyId} distance=$distance"
+                )
+
+                distance
+            }
     }
 
     fun getPropertyById(id: Int): Flow<PropertyEntity?> {
@@ -193,7 +240,10 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun getFilteredProperties(searchQuery: String?, selectedFilter: String): Flow<List<PropertyWithComputedBills>> {
+    fun getFilteredProperties(
+        searchQuery: String?,
+        selectedFilter: String
+    ): Flow<List<PropertyWithComputedBills>> {
         return propertyDAO.getPropertiesWithComputedBills(searchQuery)
             .map { list ->
                 when (selectedFilter) {

@@ -7,5 +7,7 @@ data class PropertyWithComputedBills(
     val postcode: String?,
     val imagePath: String?,
     val notes: String?,
-    val hasOutstandingBills: Boolean
+    val hasOutstandingBills: Boolean,
+    val latitude: Double?,
+    val longitude: Double?
 )
