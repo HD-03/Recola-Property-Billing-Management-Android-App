@@ -9,7 +9,6 @@ import android.location.Geocoder
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
-import com.example.recola.property.data.PropertyDAO
 import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.mapLocation.LocalXYZMapRenderer
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +18,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import com.example.recola.property.data.PropertyWithComputedBills
 import android.location.Location
+import android.util.Log
+import kotlin.math.*
 
 
 class PropertyViewModel(app: Application) : AndroidViewModel(app) {
@@ -163,37 +164,38 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
         service.getCurrentLocation(onResult)
     }
 
-    fun refreshDeviceLocation(){
-        val service = GeoLocationService(getApplication())
-        service.getCurrentLocation { lat, lng ->
-            deviceLat.value = lat
-            deviceLng.value = lng
-        }
-    }
 
-
-    fun propertyDistanceFromDevice(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Float {
-        val results = FloatArray(1)
-        Location.distanceBetween(lat1, lng1, lat2, lng2, results)
-        return results[0]
+    fun euclideanDist(lat: Double, lng: Double, deviceLat: Double, deviceLng: Double): Double {
+        return sqrt((lat - deviceLat).pow(2) + (lng - deviceLng).pow(2))
     }
 
     fun filterPropertyByDist(
         properties: List<PropertyWithComputedBills>,
-        deviceLat: Double,
-        deviceLng: Double
+        deviceLat: Double?,
+        deviceLng: Double?
     ): List<PropertyWithComputedBills> {
+
+        if (deviceLat == null || deviceLng == null) {
+            Log.d("PROXIMITY", "Device location missing")
+            return properties
+        }
+
         return properties
-            .filter {
-                it.latitude != null && it.longitude != null
-            }
+            .filter { it.latitude != null && it.longitude != null }
             .sortedBy { item ->
-                propertyDistanceFromDevice(
-                    deviceLat,
-                    deviceLng,
+                val distance = euclideanDist(
                     item.latitude!!,
-                    item.longitude!!
+                    item.longitude!!,
+                    deviceLat,
+                    deviceLng
                 )
+
+                Log.d(
+                    "DISTANCE_CHECK",
+                    "id=${item.propertyId} distance=$distance"
+                )
+
+                distance
             }
     }
 

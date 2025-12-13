@@ -29,7 +29,15 @@ interface PropertyDAO {
     @Query("DELETE FROM ${PropertyEntity.TABLE_NAME} WHERE propertyId = :id")
     suspend fun deleteProperty(id: Int)
     @Query("""
-    SELECT p.*,
+    SELECT 
+        p.propertyId,
+        p.addressLine1,
+        p.addressLine2,
+        p.postcode,
+        p.imagePath,
+        p.notes,
+        p.latitude,
+        p.longitude,
         EXISTS(
             SELECT 1
             FROM Bill AS b
@@ -42,7 +50,6 @@ interface PropertyDAO {
            OR p.addressLine2 LIKE '%' || :searchQuery || '%')
 """)
     fun getPropertiesWithComputedBills(searchQuery: String?): Flow<List<PropertyWithComputedBills>>
-
     @Transaction
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun getPropertyWithTenants(propertyId: Int): Flow<PropertyWithTenants?>

@@ -34,7 +34,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,11 +52,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.recola.R
-import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.data.PropertyWithComputedBills
 import java.io.File
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.runtime.LaunchedEffect
 
 
 @Composable
@@ -71,7 +70,13 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
     val deviceLng by viewModel.deviceLng.collectAsState()
 
     LaunchedEffect(Unit) {
-        viewModel.refreshDeviceLocation()
+        viewModel.deviceLat.value = 53.3806626
+        viewModel.deviceLng.value = -1.4702278
+
+        Log.d(
+            "DEVICE_LOC",
+            "MANUAL lat=${viewModel.deviceLat.value}, lng=${viewModel.deviceLng.value}"
+        )
     }
 
 
@@ -91,23 +96,10 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
 
             "Vacant" -> viewModel.getVacantProperties(baseProperties)
 
-            "By Proximity" -> {
-                if (deviceLat != null && deviceLng != null) {
-                    viewModel.filterPropertyByDist(
-                        baseProperties,
-                        deviceLat!!,
-                        deviceLng!!
-                    )
-                } else {
-                    baseProperties
-                }
-            }
-
+            "By Proximity" -> viewModel.filterPropertyByDist(baseProperties,deviceLat,deviceLng)
             else -> baseProperties
         }
     }
-
-
 
 
     Column(

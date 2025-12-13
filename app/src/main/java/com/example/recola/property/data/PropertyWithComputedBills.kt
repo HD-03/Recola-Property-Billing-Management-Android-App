@@ -9,5 +9,5 @@ data class PropertyWithComputedBills(
     val notes: String?,
     val hasOutstandingBills: Boolean,
     val latitude: Double?,
-    val longitude: Double?,
+    val longitude: Double?
 )
