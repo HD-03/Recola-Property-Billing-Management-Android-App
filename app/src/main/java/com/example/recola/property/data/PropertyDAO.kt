@@ -51,6 +51,10 @@ interface PropertyDAO {
 """)
     fun getPropertiesWithComputedBills(searchQuery: String?): Flow<List<PropertyWithComputedBills>>
     @Transaction
+    @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME)
+    fun getPropertiesWithSuppliers(): Flow<List<PropertyWithSuppliers>>
+
+    @Transaction
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME + " WHERE propertyId = :propertyId")
     fun getPropertyWithTenants(propertyId: Int): Flow<PropertyWithTenants?>
 

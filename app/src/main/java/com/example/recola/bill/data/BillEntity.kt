@@ -28,7 +28,8 @@ data class BillEntity(
     val supplierId: Int,
     val utility: Utility,
     val amount: Double,
-    // Will need to be converted from some data format, Room provides no direct way of storing dates
+    val dueDate: String,
+    val isPaid: Boolean,
     val reminderDate: String,
     val imagePath: String?,
     val notes: String?

@@ -94,7 +94,7 @@ abstract class ReColaDatabase : RoomDatabase() {
 
                         val billDao = getDB(context).BillDao()
                         val bills = listOf(
-                            BillEntity(0, 1, 1, Utility.Electric, 50.0, "29/11/2025", null, "")
+                            BillEntity(0, 1, 1, Utility.Electric, 50.0, "23/14/2026", false, "20/14/2026", null, null)
                         )
 
                         for (bill in bills) {
