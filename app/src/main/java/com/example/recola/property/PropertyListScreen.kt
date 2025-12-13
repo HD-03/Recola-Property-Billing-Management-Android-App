@@ -2,6 +2,7 @@ package com.example.recola.property
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,9 +53,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.recola.R
+import com.example.recola.property.data.PropertyEntity
+import com.example.recola.property.data.PropertyWithComputedBills
 import java.io.File
 import androidx.compose.material3.IconButton
-import com.example.recola.property.data.PropertyWithComputedBills
 import androidx.compose.material.icons.filled.Delete
 
 
@@ -65,18 +67,47 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
     var selectedFilter by remember { mutableStateOf("Filter") }
     var filterMenuExpanded by remember { mutableStateOf(false) }
 
+    val deviceLat by viewModel.deviceLat.collectAsState()
+    val deviceLng by viewModel.deviceLng.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.refreshDeviceLocation()
+    }
+
 
     val baseProperties by viewModel
         .getFilteredProperties(searchQuery, selectedFilter)
         .collectAsState(initial = emptyList())
 
-    val filteredProperties by produceState(initialValue = baseProperties, selectedFilter, baseProperties) {
+    val filteredProperties by produceState(
+        initialValue = baseProperties,
+        selectedFilter,
+        baseProperties,
+        deviceLat,
+        deviceLng
+    ) {
         value = when (selectedFilter) {
             "Occupied" -> viewModel.getOccupiedProperties(baseProperties)
+
             "Vacant" -> viewModel.getVacantProperties(baseProperties)
+
+            "By Proximity" -> {
+                if (deviceLat != null && deviceLng != null) {
+                    viewModel.filterPropertyByDist(
+                        baseProperties,
+                        deviceLat!!,
+                        deviceLng!!
+                    )
+                } else {
+                    baseProperties
+                }
+            }
+
             else -> baseProperties
         }
     }
+
+
 
 
     Column(
@@ -156,9 +187,9 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("By proximity") },
+                        text = { Text("By Proximity") },
                         onClick = {
-                            selectedFilter = "Proximity"
+                            selectedFilter = "By Proximity"
                             filterMenuExpanded = false
                         }
                     )
@@ -186,6 +217,8 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
             contentPadding = PaddingValues(vertical = 8.dp)
         ) {
             items(filteredProperties) { p ->
+                Log.d("DEBUG", "lat=${p.latitude}, lng=${p.longitude}")
+
                 Box(
                     modifier = Modifier.fillMaxWidth(),
                     contentAlignment = Alignment.Center

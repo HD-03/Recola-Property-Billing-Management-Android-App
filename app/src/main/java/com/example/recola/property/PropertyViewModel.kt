@@ -18,12 +18,8 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import com.example.recola.property.data.PropertyWithComputedBills
-import kotlin.math.*
 import android.location.Location
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+
 
 class PropertyViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -39,11 +35,12 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     val selectedLat = MutableStateFlow<Double?>(null)
     val selectedLng = MutableStateFlow<Double?>(null)
 
-    var deviceLat by remember { mutableStateOf<Double?>(null) }
-    var deviceLng by remember { mutableStateOf<Double?>(null) }
-
     val incomingAddress1 = MutableStateFlow<String?>(null)
     val incomingPostcode = MutableStateFlow<String?>(null)
+
+    val deviceLat = MutableStateFlow<Double?>(null)
+
+    val deviceLng = MutableStateFlow<Double?>(null)
     fun resetForNewProperty() {
         selectedLat.value = null
         selectedLng.value = null
@@ -159,11 +156,20 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
             }
         })
     }
+
+
     fun getDeviceLocation(onResult: (Double?, Double?) -> Unit){
         val service = GeoLocationService(getApplication())
         service.getCurrentLocation(onResult)
     }
 
+    fun refreshDeviceLocation(){
+        val service = GeoLocationService(getApplication())
+        service.getCurrentLocation { lat, lng ->
+            deviceLat.value = lat
+            deviceLng.value = lng
+        }
+    }
 
 
     fun propertyDistanceFromDevice(lat1: Double, lng1: Double, lat2: Double, lng2: Double): Float {
@@ -173,24 +179,23 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun filterPropertyByDist(
-        properties: List<PropertyEntity>,
+        properties: List<PropertyWithComputedBills>,
         deviceLat: Double,
         deviceLng: Double
-    ): List<PropertyEntity> {
+    ): List<PropertyWithComputedBills> {
         return properties
-            .filter { it.latitude != null && it.longitude != null }
-            .sortedBy { property ->
+            .filter {
+                it.latitude != null && it.longitude != null
+            }
+            .sortedBy { item ->
                 propertyDistanceFromDevice(
                     deviceLat,
                     deviceLng,
-                    property.latitude!!,
-                    property.longitude!!
+                    item.latitude!!,
+                    item.longitude!!
                 )
             }
-
-
     }
-
 
     fun getPropertyById(id: Int): Flow<PropertyEntity?> {
         return propertyDAO.get(id)
@@ -232,7 +237,6 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
         properties.filter { property ->
             tenantDAO.getTenantWithProperty(property.propertyId).firstOrNull() != null
         }
-
 
     suspend fun getVacantProperties(properties: List<PropertyWithComputedBills>) =
         properties.filter { property ->
