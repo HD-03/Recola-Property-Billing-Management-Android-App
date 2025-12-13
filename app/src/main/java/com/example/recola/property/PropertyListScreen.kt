@@ -1,8 +1,11 @@
 package com.example.recola.property
 
+import android.Manifest
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,27 +60,36 @@ import java.io.File
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
 
 
 @Composable
 fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavController) {
+
     var searchQuery by remember { mutableStateOf("") }
 
     var selectedFilter by remember { mutableStateOf("Filter") }
     var filterMenuExpanded by remember { mutableStateOf(false) }
-
     val deviceLat by viewModel.deviceLat.collectAsState()
     val deviceLng by viewModel.deviceLng.collectAsState()
 
-    LaunchedEffect(Unit) {
-        viewModel.deviceLat.value = 53.3806626
-        viewModel.deviceLng.value = -1.4702278
+    //needs to be called to get the devices location
+    val permissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            if (granted) {
+                viewModel.fetchDeviceLocation()
+            }else{
+                viewModel.deviceLat.value = 53.3806626
+                viewModel.deviceLng.value = -1.4702278
+            }
+        }
 
-        Log.d(
-            "DEVICE_LOC",
-            "MANUAL lat=${viewModel.deviceLat.value}, lng=${viewModel.deviceLng.value}"
-        )
+    LaunchedEffect(Unit) {
+        permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
     }
+
 
 
     val baseProperties by viewModel
@@ -97,6 +109,7 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
             "Vacant" -> viewModel.getVacantProperties(baseProperties)
 
             "By Proximity" -> viewModel.filterPropertyByDist(baseProperties,deviceLat,deviceLng)
+
             else -> baseProperties
         }
     }

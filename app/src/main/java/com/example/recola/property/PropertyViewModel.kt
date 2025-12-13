@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import com.example.recola.property.data.PropertyWithComputedBills
 import android.location.Location
 import android.util.Log
+import com.google.android.gms.location.LocationServices
 import kotlin.math.*
 
 
@@ -159,9 +160,27 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     }
 
 
-    fun getDeviceLocation(onResult: (Double?, Double?) -> Unit){
-        val service = GeoLocationService(getApplication())
-        service.getCurrentLocation(onResult)
+    fun fetchDeviceLocation() {
+        val client = LocationServices
+            .getFusedLocationProviderClient(getApplication<Application>())
+
+        try {
+            client.lastLocation.addOnSuccessListener { location ->
+                if (location != null) {
+                    deviceLat.value = location.latitude
+                    deviceLng.value = location.longitude
+
+                    Log.d(
+                        "DEVICE_LOC",
+                        "LIVE lat=${location.latitude}, lng=${location.longitude}"
+                    )
+                } else {
+                    Log.w("DEVICE_LOC", "Location is null")
+                }
+            }
+        } catch (e: SecurityException) {
+            Log.e("DEVICE_LOC", "Permission missing", e)
+        }
     }
 
 
