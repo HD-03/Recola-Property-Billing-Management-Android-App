@@ -48,7 +48,14 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController, init
     ) {
 
         Text("Tenants", style = MaterialTheme.typography.titleLarge)
+
         Spacer(Modifier.height(16.dp))
+
+        Button(onClick = { navController.navigate("addTenant") }) {
+            Text("Add New Tenant")
+        }
+
+        Spacer(Modifier.height(12.dp))
 
         OutlinedTextField(
             value = search,
@@ -225,12 +232,6 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController, init
                     }
                 }
             }
-        }
-
-        Spacer(Modifier.height(20.dp))
-
-        Button(onClick = { navController.navigate("addTenant") }) {
-            Text("Add New Tenant")
         }
     }
 }

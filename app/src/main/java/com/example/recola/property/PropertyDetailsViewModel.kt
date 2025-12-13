@@ -6,6 +6,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import com.example.recola.property.data.PropertyEntity
 import androidx.lifecycle.viewModelScope
+import android.location.Geocoder
+import android.location.Address
 import com.example.recola.data.ReColaDatabase
 import com.example.recola.supplier.data.Utility
 import com.example.recola.tenant.data.TenantEntity
@@ -91,6 +93,44 @@ class PropertyDetailsViewModel(app: Application, private val propertyId: Int) : 
                     )
                 }
             }
+        }
+    }
+
+    fun updatePropertyAddress(property: PropertyEntity, addressLine1: String, addressLine2: String?, postcode: String) {
+        viewModelScope.launch {
+            val updatedProperty = property.copy(
+                addressLine1 = addressLine1,
+                addressLine2 = addressLine2,
+                postcode = postcode
+            )
+            propertyDAO.update(updatedProperty)
+
+            val fullAddress = buildString {
+                append(addressLine1)
+                addressLine2?.let { append(", $it") }
+                append(", $postcode")
+            }
+
+            val app = getApplication<Application>()
+            val geocoder = Geocoder(app)
+
+            geocoder.getFromLocationName(fullAddress, 1, object : Geocoder.GeocodeListener {
+                override fun onGeocode(addresses: MutableList<Address>) {
+                    if (addresses.isEmpty()) return
+                    val addr = addresses[0]
+                    viewModelScope.launch {
+                        propertyDAO.updateCoordinates(property.propertyId.toLong(), addr.latitude, addr.longitude)
+                    }
+                }
+                override fun onError(errorMessage: String?) {}
+            })
+        }
+    }
+
+    fun updatePropertyImage(property: PropertyEntity, imagePath: String) {
+        viewModelScope.launch {
+            val updatedProperty = property.copy(imagePath = imagePath)
+            propertyDAO.update(updatedProperty)
         }
     }
     fun removeTenant(tenant: TenantEntity) {

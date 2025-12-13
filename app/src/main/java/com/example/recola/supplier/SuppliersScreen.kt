@@ -120,6 +120,9 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
                 var expanded by remember { mutableStateOf(false) }
                 var editedDescription by remember { mutableStateOf(supplier.notes) }
                 var editedContact by remember { mutableStateOf(supplier.contactEmail) }
+                var editedSelectedUtilities by remember(supplierWithUtility) {
+                    mutableStateOf(supplierWithUtility.utilities.map { it.utility }.toSet())
+                }
 
                 Card(
                     modifier = Modifier
@@ -181,6 +184,26 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
 
                             Spacer(Modifier.height(8.dp))
 
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Utility.entries.forEach { option ->
+                                    val selected = editedSelectedUtilities.contains(option)
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = {
+                                            editedSelectedUtilities =
+                                                if (selected) editedSelectedUtilities - option
+                                                else editedSelectedUtilities + option
+                                        },
+                                        label = { Text(option.name) }
+                                    )
+                                }
+                            }
+
+                            Spacer(Modifier.height(8.dp))
+
                             Row(
                                 horizontalArrangement = Arrangement.End,
                                 modifier = Modifier.fillMaxWidth()
@@ -190,7 +213,8 @@ fun SuppliersScreen(viewModel: SupplierViewModel, navController: NavController) 
                                         viewModel.updateSupplierDetails(
                                             id = supplier.supplierId,
                                             notes = editedDescription,
-                                            contactEmail = editedContact
+                                            contactEmail = editedContact,
+                                            utilities = editedSelectedUtilities.toList()
                                         )
                                         expanded = false
                                     }

@@ -86,7 +86,7 @@ fun EmailRequestPage(
 
     var landlordNotes by remember { mutableStateOf("") }
 
-    val emailPreview = remember(property, tenant, selectedBill, landlord, landlordNotes) {
+    val emailPreview = remember(property, tenant, selectedBill, landlord, landlordNotes, emailSubject) {
         val p = property
         val t = tenant
         val bl = selectedBill
@@ -94,6 +94,8 @@ fun EmailRequestPage(
 
         if (p != null && t != null && bl != null && l != null) {
             """
+            Subject: ${emailSubject}    
+            
             Dear ${t.forename},
     
             This is a reminder that your ${bl.utility} bill for ${p.addressLine1} is now due:

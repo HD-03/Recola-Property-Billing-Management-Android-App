@@ -53,6 +53,10 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.recola.R
 import java.io.File
+import androidx.compose.material3.IconButton
+import com.example.recola.property.data.PropertyWithComputedBills
+import androidx.compose.material.icons.filled.Delete
+
 
 @Composable
 fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavController) {
@@ -187,6 +191,8 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                     contentAlignment = Alignment.Center
                 ) {
                     PropertyCard(
+                        property = p,
+                        viewModel = viewModel,
                         address = buildString {
                             append(p.addressLine1)
                             p.addressLine2?.let { append(", $it") }
@@ -206,6 +212,8 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
 
 @Composable
 fun PropertyCard(
+    property: PropertyWithComputedBills,
+    viewModel: PropertyViewModel,
     address: String,
     description: String,
     imagePath: String,
@@ -258,6 +266,15 @@ fun PropertyCard(
                     maxLines = 2,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                IconButton(
+                    onClick = { viewModel.deleteProperty(property.propertyId) }
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Delete,
+                        contentDescription = "Delete Property",
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         }
     }

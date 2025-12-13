@@ -9,6 +9,7 @@ import android.location.Geocoder
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
+import com.example.recola.property.data.PropertyDAO
 import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.mapLocation.LocalXYZMapRenderer
 import kotlinx.coroutines.flow.Flow
@@ -193,6 +194,12 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
 
     fun getPropertyById(id: Int): Flow<PropertyEntity?> {
         return propertyDAO.get(id)
+    }
+
+    fun deleteProperty(id: Int) {
+        viewModelScope.launch {
+            propertyDAO.deleteProperty(id)
+        }
     }
 
     fun loadStaticMap(context: Context, lat: Double?, lng: Double?) {
