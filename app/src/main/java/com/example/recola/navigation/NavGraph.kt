@@ -71,7 +71,12 @@ fun NavGraph(navController : NavHostController, startDestination: String) {
         }
 
         composable("bills/add") {
-            val vm: BillViewModel = viewModel()
+            val context = LocalContext.current
+            val vm: BillViewModel = viewModel(factory = viewModelFactory {
+                initializer {
+                    BillViewModel(context.applicationContext as Application)
+                }
+            })
             AddBillScreen(vm, navController)
         }
 

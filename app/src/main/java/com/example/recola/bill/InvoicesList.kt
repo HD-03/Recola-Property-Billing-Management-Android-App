@@ -228,7 +228,7 @@ private fun InvoiceCard(viewModel: BillViewModel, invoice: InvoiceWithTenantAndB
                     Button(
                         onClick = {
                             viewModel.updateInvoice(
-                                invoice.invoice.copy(amount = editedAmount, notes = editedNotes, dueDate = editedDueDate) 
+                                invoice.invoice.copy(amount = editedAmount, notes = editedNotes, dueDate = editedDueDate)
                             )
                             isExpanded = false
                         }

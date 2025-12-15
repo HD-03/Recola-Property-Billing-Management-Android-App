@@ -177,48 +177,6 @@ fun PropertyDetailsScreen(viewModel: PropertyDetailsViewModel, mapVM : PropertyV
         TenantDetails(viewModel, tenants, nav, propertyId = property?.propertyId)
 
         Spacer(Modifier.height(16.dp))
-
-        Text("Bills", style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
-        bills.forEachIndexed { idx, bill ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                shape = RoundedCornerShape(12.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Column(Modifier.padding(12.dp)) {
-                    Text(bill, style = MaterialTheme.typography.bodyLarge)
-                    Text("Supplier: 0", style = MaterialTheme.typography.bodySmall)
-
-                    Spacer(Modifier.height(8.dp))
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Slider(
-                            value = billSplits[idx],
-                            onValueChange = {
-                                billSplits[idx] = it
-                                textSplits[idx] = "${(it * 100).toInt()}%"
-                            },
-                            valueRange = 0f..1f,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        OutlinedTextField(
-                            value = textSplits[idx],
-                            onValueChange = { textSplits[idx] = it },
-                            modifier = Modifier.width(80.dp),
-                            singleLine = true,
-                            label = { Text("Split") }
-                        )
-                    }
-                }
-            }
-        }
     }
     if (viewModel.showAddTenantDialog.collectAsState().value) {
         AddTenantDialog(
