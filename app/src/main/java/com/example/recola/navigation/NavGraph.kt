@@ -16,6 +16,7 @@ import com.example.recola.bill.AddInvoiceViewModel
 import com.example.recola.bill.BillViewModel
 import com.example.recola.property.PropertyListScreen
 import com.example.recola.bill.BillsScreen
+import com.example.recola.contact.ContactViewModel
 import com.example.recola.contact.EmailRequestPage
 import com.example.recola.landlord.EditLandlordScreen
 import com.example.recola.landlord.LandlordViewModel
@@ -125,16 +126,13 @@ fun NavGraph(navController : NavHostController, startDestination: String) {
 
         composable("contact/{tenantId}") { back ->
             val tenantId = back.arguments?.getString("tenantId") ?: "0"
-            val bvm: BillViewModel = viewModel()
-            val lvm: LandlordViewModel = viewModel()
-
-            EmailRequestPage(
-                propertyViewModel = propertyVM,
-                tenantViewModel = tvm,
-                billViewModel = bvm,
-                landlordViewModel = lvm,
-                tenantId = tenantId.toInt()
-            )
+            val context = LocalContext.current
+            val vm: ContactViewModel = viewModel(factory = viewModelFactory {
+                initializer {
+                    ContactViewModel(context.applicationContext as Application, tenantId.toInt())
+                }
+            })
+            EmailRequestPage(vm)
         }
 
         composable("editLandlord") {

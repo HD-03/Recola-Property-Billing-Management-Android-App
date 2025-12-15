@@ -41,10 +41,6 @@ class BillViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
 
-    fun getBillsForTenant(tenantId: Int): Flow<List<BillEntity>> {
-        return billDAO.getBillsForTenant(tenantId)
-    }
-
     fun addBill(property: PropertyEntity, supplier: UtilitySupplierEntity, utility: Utility, amount: Double, dueDate: LocalDate, isPaid: Boolean, reminderDate: LocalDate, imagePath: String?, notes: String?) {
         val newBill = BillEntity(
             billId = 0,

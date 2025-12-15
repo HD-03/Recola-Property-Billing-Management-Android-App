@@ -13,11 +13,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.recola.tenant.data.relations.TenantWithProperty
 import androidx.compose.runtime.key
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import com.example.recola.navigation.BottomNavItem
 import com.example.recola.property.data.PropertyEntity
 
 @OptIn(ExperimentalMaterial3Api::class)

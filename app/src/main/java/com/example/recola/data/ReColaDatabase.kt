@@ -7,9 +7,7 @@ import android.content.Context
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.recola.bill.data.BillEntity
-import com.example.recola.bill.data.BillPaymentEntity
 import com.example.recola.bill.data.BillDao
-import com.example.recola.bill.data.BillPaymentDao
 import com.example.recola.bill.data.InvoiceEntity
 import com.example.recola.data.converters.AppTypeConverters
 import com.example.recola.landlord.data.LandlordDAO
@@ -28,14 +26,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-@Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, BillPaymentEntity::class, PropertySupplierCrossRef::class, LandlordEntity::class, InvoiceEntity::class], version = 11, exportSchema = false)
+@Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, PropertySupplierCrossRef::class, LandlordEntity::class, InvoiceEntity::class], version = 11, exportSchema = false)
 @TypeConverters(AppTypeConverters::class)
 abstract class ReColaDatabase : RoomDatabase() {
     abstract fun PropertyDAO(): PropertyDAO
     abstract fun TenantDAO(): TenantDAO
     abstract fun SupplierDAO(): SupplierDAO
     abstract fun BillDao(): BillDao
-    abstract fun BillPaymentDao(): BillPaymentDao
     abstract fun LandlordDAO(): LandlordDAO
     companion object {
         private const val DB_NAME = "recola_db"
@@ -104,15 +101,6 @@ abstract class ReColaDatabase : RoomDatabase() {
 
                         for (bill in bills) {
                             billDao.insert(bill)
-                        }
-
-                        val billPaymentDao = getDB(context).BillPaymentDao()
-                        val billPayments = listOf(
-                            BillPaymentEntity(1, 1, false, "", "")
-                        )
-
-                        for (billPayment in billPayments) {
-                            billPaymentDao.insert(billPayment)
                         }
 
                         val propertySupplierRefs = listOf(

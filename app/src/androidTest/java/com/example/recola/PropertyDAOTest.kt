@@ -5,11 +5,9 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.recola.bill.data.BillEntity
-import com.example.recola.bill.data.BillPaymentEntity
 import com.example.recola.data.ReColaDatabase
 import com.example.recola.property.data.PropertyDAO
 import com.example.recola.bill.data.BillDao
-import com.example.recola.bill.data.BillPaymentDao
 import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.data.relations.PropertySupplierCrossRef
 import com.example.recola.supplier.data.SupplierEntity
