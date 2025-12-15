@@ -55,53 +55,20 @@ fun SettingsScreen(navController: NavController) {
             style = MaterialTheme.typography.headlineMedium
         )
 
+
         Spacer(Modifier.height(24.dp))
 
-        Text("Sound Settings", style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(12.dp))
-
-        ElevatedCard(
+        Button(
+            onClick = { navController.navigate("editLandlord") },
             modifier = Modifier.fillMaxWidth(),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-            elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
         ) {
-            Column(Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Sound Enabled")
-                    Switch(
-                        checked = soundEnabled,
-                        onCheckedChange = { viewModel.setSoundEnabled(it) }
-                    )
-                }
-
-                Spacer(Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Vibration")
-                    Switch(
-                        checked = vibrationEnabled,
-                        onCheckedChange = { viewModel.setVibrationEnabled(it) }
-                    )
-                }
-
-                Spacer(Modifier.height(12.dp))
-
-                Text("Volume Level: ${(volumeLevel * 100).toInt()}%")
-                Slider(
-                    value = volumeLevel,
-                    onValueChange = { viewModel.setVolumeLevel(it) },
-                    valueRange = 0f..1f
-                )
-            }
+            Icon(Icons.Default.Edit, contentDescription = "Edit")
+            Spacer(Modifier.width(8.dp))
+            Text("Edit Landlord Details")
         }
+
+        Spacer(Modifier.height(24.dp))
 
         Spacer(Modifier.height(24.dp))
 
@@ -160,15 +127,6 @@ fun SettingsScreen(navController: NavController) {
 
         Spacer(Modifier.height(24.dp))
 
-        Button(
-            onClick = { navController.navigate("editLandlord") },
-            modifier = Modifier.fillMaxWidth(),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-        ) {
-            Icon(Icons.Default.Edit, contentDescription = "Edit")
-            Spacer(Modifier.width(8.dp))
-            Text("Edit Landlord Details")
-        }
     }
 }
 
