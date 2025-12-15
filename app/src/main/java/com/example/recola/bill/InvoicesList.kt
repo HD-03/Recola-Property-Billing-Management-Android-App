@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -30,10 +31,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.recola.bill.data.relations.InvoiceWithTenantAndBillAndProperty
 import com.example.recola.tenant.data.TenantEntity
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -162,6 +165,40 @@ private fun InvoiceCard(viewModel: BillViewModel, invoice: InvoiceWithTenantAndB
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
+                val dateFormatter = DateTimeFormatter.ofPattern("dd, MMM, yyyy")
+                var editedDueDate by remember { mutableStateOf(invoice.invoice.dueDate) }
+                var showDueDatePicker by remember { mutableStateOf(false) }
+                OutlinedTextField(
+                    value = editedDueDate.format(dateFormatter) ?: "",
+                    onValueChange = {},
+                    label = { Text("Due Date") },
+                    modifier = Modifier.fillMaxWidth(),
+                    readOnly = true,
+                    trailingIcon = {
+                        androidx.compose.material3.IconButton(onClick = { showDueDatePicker = true }) {
+                            androidx.compose.material3.Icon(
+                                imageVector = androidx.compose.material.icons.Icons.Filled.DateRange,
+                                contentDescription = "Pick date"
+                            )
+                        }
+                    }
+                )
+                if (showDueDatePicker) {
+                    val context = LocalContext.current
+                    val calendar = java.util.Calendar.getInstance()
+                    android.app.DatePickerDialog(
+                        context,
+                        { _, year, month, dayOfMonth ->
+                            // month returned by DatePickerDialog is 0-based, LocalDate month is 1-based
+                            editedDueDate = LocalDate.of(year, month + 1, dayOfMonth)
+                            showDueDatePicker = false
+                        },
+                        calendar.get(java.util.Calendar.YEAR),
+                        calendar.get(java.util.Calendar.MONTH),
+                        calendar.get(java.util.Calendar.DAY_OF_MONTH)
+                    ).apply { setOnCancelListener { showDueDatePicker = false } }.show()
+                }
+                Spacer(Modifier.height(8.dp))
                 var editedNotes by remember { mutableStateOf(invoice.invoice.notes ?: "") }
                 OutlinedTextField(
                     value = editedNotes,
@@ -191,7 +228,7 @@ private fun InvoiceCard(viewModel: BillViewModel, invoice: InvoiceWithTenantAndB
                     Button(
                         onClick = {
                             viewModel.updateInvoice(
-                                invoice.invoice.copy(amount = editedAmount, notes = editedNotes)
+                                invoice.invoice.copy(amount = editedAmount, notes = editedNotes, dueDate = editedDueDate) 
                             )
                             isExpanded = false
                         }

@@ -61,7 +61,12 @@ fun NavGraph(navController : NavHostController, startDestination: String) {
 
         // Bill routes
         composable(BottomNavItem.Bills.route) {
-            val vm: BillViewModel = viewModel()
+            val context = LocalContext.current
+            val vm: BillViewModel = viewModel(factory = viewModelFactory {
+                initializer {
+                    BillViewModel(context.applicationContext as Application)
+                }
+            })
             BillsScreen(vm, navController)
         }
 
@@ -79,6 +84,17 @@ fun NavGraph(navController : NavHostController, startDestination: String) {
                 }
             })
             AddInvoiceScreen(vm, navController)
+        }
+
+        composable ("bills/invoices/{tenantId}") { backStackEntry ->
+            val tenantId = backStackEntry.arguments?.getString("tenantId") ?: "0"
+            val context = LocalContext.current
+            val vm: BillViewModel = viewModel(factory = viewModelFactory {
+                initializer {
+                    BillViewModel(context.applicationContext as Application, tenantId.toInt())
+                }
+            })
+            BillsScreen(vm, navController, 1)
         }
 
         // Supplier routes

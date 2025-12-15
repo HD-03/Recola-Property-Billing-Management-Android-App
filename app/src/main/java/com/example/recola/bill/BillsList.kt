@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -137,6 +139,73 @@ private fun BillCard(viewModel: BillViewModel, bill: BillWithPropertyAndTenantsA
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
+                val dateFormatter = DateTimeFormatter.ofPattern("dd, MMM, yyyy")
+                var editedDueDate by remember { mutableStateOf(bill.bill.dueDate) }
+                var showDueDatePicker by remember { mutableStateOf(false) }
+                var editedReminderDate by remember { mutableStateOf(bill.bill.reminderDate) }
+                var showReminderDatePicker by remember { mutableStateOf(false) }
+                OutlinedTextField(
+                    value = editedDueDate.format(dateFormatter) ?: "",
+                    onValueChange = {},
+                    label = { Text("Due Date") },
+                    modifier = Modifier.fillMaxWidth(),
+                    readOnly = true,
+                    trailingIcon = {
+                        androidx.compose.material3.IconButton(onClick = { showDueDatePicker = true }) {
+                            androidx.compose.material3.Icon(
+                                imageVector = androidx.compose.material.icons.Icons.Filled.DateRange,
+                                contentDescription = "Pick date"
+                            )
+                        }
+                    }
+                )
+                if (showDueDatePicker) {
+                    val context = LocalContext.current
+                    val calendar = java.util.Calendar.getInstance()
+                    android.app.DatePickerDialog(
+                        context,
+                        { _, year, month, dayOfMonth ->
+                            // month returned by DatePickerDialog is 0-based, LocalDate month is 1-based
+                            editedDueDate = LocalDate.of(year, month + 1, dayOfMonth)
+                            showDueDatePicker = false
+                        },
+                        calendar.get(java.util.Calendar.YEAR),
+                        calendar.get(java.util.Calendar.MONTH),
+                        calendar.get(java.util.Calendar.DAY_OF_MONTH)
+                    ).apply { setOnCancelListener { showDueDatePicker = false } }.show()
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = editedReminderDate.format(dateFormatter) ?: "",
+                    onValueChange = {},
+                    label = { Text("Reminder Date") },
+                    modifier = Modifier.fillMaxWidth(),
+                    readOnly = true,
+                    trailingIcon = {
+                        androidx.compose.material3.IconButton(onClick = { showReminderDatePicker = true }) {
+                            androidx.compose.material3.Icon(
+                                imageVector = androidx.compose.material.icons.Icons.Filled.DateRange,
+                                contentDescription = "Pick date"
+                            )
+                        }
+                    }
+                )
+                if (showReminderDatePicker) {
+                    val context = LocalContext.current
+                    val calendar = java.util.Calendar.getInstance()
+                    android.app.DatePickerDialog(
+                        context,
+                        { _, year, month, dayOfMonth ->
+                            // month returned by DatePickerDialog is 0-based, LocalDate month is 1-based
+                            editedReminderDate = LocalDate.of(year, month + 1, dayOfMonth)
+                            showReminderDatePicker = false
+                        },
+                        calendar.get(java.util.Calendar.YEAR),
+                        calendar.get(java.util.Calendar.MONTH),
+                        calendar.get(java.util.Calendar.DAY_OF_MONTH)
+                    ).apply { setOnCancelListener { showReminderDatePicker = false } }.show()
+                }
+                Spacer(Modifier.height(8.dp))
                 var editedNotes by remember { mutableStateOf(bill.bill.notes ?: "") }
                 OutlinedTextField(
                     value = editedNotes,
@@ -166,7 +235,7 @@ private fun BillCard(viewModel: BillViewModel, bill: BillWithPropertyAndTenantsA
                     Button(
                         onClick = {
                             viewModel.updateBill(
-                                bill.bill.copy(amount = editedAmount, notes = editedNotes)
+                                bill.bill.copy(amount = editedAmount, notes = editedNotes, dueDate = editedDueDate, reminderDate = editedReminderDate)
                             )
                             isExpanded = false
                         }

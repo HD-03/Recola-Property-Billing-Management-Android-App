@@ -28,11 +28,12 @@ import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 
-class BillViewModel(app: Application) : AndroidViewModel(app) {
+class BillViewModel(app: Application, tenantId: Int? = null) : AndroidViewModel(app) {
     private val billDAO = ReColaDatabase.Companion.getDB(app).BillDao()
     private val propertyDAO = ReColaDatabase.Companion.getDB(app).PropertyDAO()
 
     private val tenantDAO = ReColaDatabase.getDB(app).TenantDAO()
+
 
     val bills = billDAO.getBillsWithPropertiesAndSuppliers().stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
@@ -44,6 +45,10 @@ class BillViewModel(app: Application) : AndroidViewModel(app) {
 
     val invoicesWithTenantAndBillAndProperty = billDAO.getInvoicesWithTenant().stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
+    )
+
+    val tenant = tenantDAO.getTenantWithPropertyAndInvoices(tenantId?: 0).stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5000), null
     )
 
     val tenants = tenantDAO.getAllWithProperty().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

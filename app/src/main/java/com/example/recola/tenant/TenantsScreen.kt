@@ -245,11 +245,18 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController, init
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(Modifier.height(12.dp))
-
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.End
                             ) {
+                                Button(
+                                    onClick = {
+                                        navController.navigate("bills/invoices/${tenant.tenantId}")
+                                    },
+                                    modifier = Modifier.padding(end = 8.dp)
+                                ) {
+                                    Text("Go to invoices")
+                                }
                                 Button(
                                     onClick = {
                                         viewModel.updateTenant(
