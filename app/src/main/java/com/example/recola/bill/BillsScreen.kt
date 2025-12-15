@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +28,6 @@ fun BillsScreen(viewModel: BillViewModel, navController: NavController) {
 
     Column(
         modifier = Modifier
-            .fillMaxSize()
     ) {
         Text("Bills", style = MaterialTheme.typography.titleLarge)
         PrimaryTabRow(
@@ -33,7 +35,7 @@ fun BillsScreen(viewModel: BillViewModel, navController: NavController) {
             modifier = Modifier.fillMaxWidth()
         ) {
             tabTitles.forEachIndexed { index, title ->
-                androidx.compose.material3.Tab(
+                Tab(
                     selected = selectedTabIndex == index,
                     onClick = { selectedTabIndex = index },
                     text = { Text(title) }

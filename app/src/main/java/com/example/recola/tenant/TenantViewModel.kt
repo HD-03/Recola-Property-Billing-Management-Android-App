@@ -1,6 +1,8 @@
 package com.example.recola.tenant
 
 import android.app.Application
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
@@ -11,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
+import java.time.LocalDate
 
 
 class TenantViewModel(app: Application) : AndroidViewModel(app) {
@@ -22,15 +25,12 @@ class TenantViewModel(app: Application) : AndroidViewModel(app) {
     private val propertyFilter = MutableStateFlow<Int?>(null)
     val currentPropertyFilter = propertyFilter.asStateFlow()
 
+    var selectedInvoiceFilter = MutableStateFlow("All")
 
-
-    fun getTenantsForProperty(propertyId: Int): Flow<List<TenantEntity>> {
-        return tenantDAO.getTenantsForProperty(propertyId)
-    }
-    private val allTenantsFlow = tenantDAO.getAllWithProperty()
+    private val allTenantsFlow = tenantDAO.getTenantsWithPropertyAndInvoices()
 
     val filteredTenants: Flow<List<TenantWithPropertyAndInvoices>> =
-        combine(allTenantsFlow, searchQuery, propertyFilter) { tenants, query, filterId ->
+        combine(allTenantsFlow, searchQuery, propertyFilter, selectedInvoiceFilter) { tenants, query, filterId, invoiceFilter ->
             tenants.filter { t ->
                 val matchesSearch =
                     query.isBlank() ||
@@ -41,7 +41,17 @@ class TenantViewModel(app: Application) : AndroidViewModel(app) {
                 val matchesProperty =
                     filterId == null || t.tenant.propertyId == filterId
 
-                matchesSearch && matchesProperty
+                val matchesInvoiceFilter = when (invoiceFilter) {
+                    "All" -> true
+                    "Outstanding" -> (t.invoices.any { !it.invoice.isPaid })
+                    "Overdue" -> (t.invoices.any {
+                        !it.invoice.isPaid && it.invoice.dueDate.isBefore(
+                            LocalDate.now()
+                        )
+                    })
+                    else -> true
+                }
+                matchesSearch && matchesProperty && matchesInvoiceFilter
             }
         }
     fun setSearchQuery(q: String) {

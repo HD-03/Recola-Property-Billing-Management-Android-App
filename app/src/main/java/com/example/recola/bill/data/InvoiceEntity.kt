@@ -17,7 +17,7 @@ ForeignKey(
         onDelete = ForeignKey.CASCADE
     )])
 data class InvoiceEntity(
-    @PrimaryKey val invoiceId: Int,
+    @PrimaryKey(true) val invoiceId: Int,
     val billId: Int,
     val tenantId: Int,
     val amount: Double,
