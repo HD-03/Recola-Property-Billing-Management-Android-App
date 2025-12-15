@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.recola.bill.data.relations.InvoiceWithTenantAndBillAndProperty
@@ -154,14 +156,22 @@ private fun InvoiceCard(viewModel: BillViewModel, invoice: InvoiceWithTenantAndB
             }
             if (isExpanded) {
                 Spacer(Modifier.height(8.dp))
-                var editedAmount by remember { mutableDoubleStateOf(invoice.invoice.amount) }
+                var amountInput by remember { mutableDoubleStateOf(0.0) }
 
                 OutlinedTextField(
-                    value = editedAmount.toString(),
+                    value = if (amountInput == 0.0) "" else amountInput.toString(),
                     onValueChange = { newValue ->
-                        editedAmount = newValue.toDoubleOrNull() ?: invoice.invoice.amount
+                        val parsedValue = newValue.toDoubleOrNull() ?: 0.0
+                        amountInput = when {
+                            parsedValue < 0.0 -> 0.0
+                            else -> parsedValue
+                        }
                     },
-                    label = { Text("Amount") },
+                    label = {
+                        val maxRemaining = null
+                        Text("Amount")
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
@@ -228,7 +238,7 @@ private fun InvoiceCard(viewModel: BillViewModel, invoice: InvoiceWithTenantAndB
                     Button(
                         onClick = {
                             viewModel.updateInvoice(
-                                invoice.invoice.copy(amount = editedAmount, notes = editedNotes, dueDate = editedDueDate)
+                                invoice.invoice.copy(amount = amountInput, notes = editedNotes, dueDate = editedDueDate)
                             )
                             isExpanded = false
                         }

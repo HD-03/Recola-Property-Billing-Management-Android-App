@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
@@ -30,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.recola.property.data.relations.PropertyWithSuppliers
@@ -127,11 +130,19 @@ fun AddBillScreen(viewModel: BillViewModel, navController: NavController) {
         var amountInput by remember { mutableDoubleStateOf(0.0) }
 
         OutlinedTextField(
-            value = amountInput.toString(),
+            value = if (amountInput == 0.0) "" else amountInput.toString(),
             onValueChange = { newValue ->
-                amountInput = newValue.toDoubleOrNull() ?: 0.0
+                val parsedValue = newValue.toDoubleOrNull() ?: 0.0
+                amountInput = when {
+                    parsedValue < 0.0 -> 0.0
+                    else -> parsedValue
+                }
             },
-            label = { Text("Amount") },
+            label = {
+                val maxRemaining = null
+                Text("Amount")
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))

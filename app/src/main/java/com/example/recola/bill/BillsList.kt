@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -128,14 +130,22 @@ private fun BillCard(viewModel: BillViewModel, bill: BillWithPropertyAndTenantsA
                     Text("Issue Invoice")
                 }
                 Spacer(Modifier.height(8.dp))
-                var editedAmount by remember { mutableDoubleStateOf(bill.bill.amount) }
+                var amountInput by remember { mutableDoubleStateOf(0.0) }
 
                 OutlinedTextField(
-                    value = editedAmount.toString(),
+                    value = if (amountInput == 0.0) "" else amountInput.toString(),
                     onValueChange = { newValue ->
-                        editedAmount = newValue.toDoubleOrNull() ?: bill.bill.amount
+                        val parsedValue = newValue.toDoubleOrNull() ?: 0.0
+                        amountInput = when {
+                            parsedValue < 0.0 -> 0.0
+                            else -> parsedValue
+                        }
                     },
-                    label = { Text("Amount") },
+                    label = {
+                        val maxRemaining = null
+                        Text("Amount")
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(8.dp))
@@ -235,7 +245,7 @@ private fun BillCard(viewModel: BillViewModel, bill: BillWithPropertyAndTenantsA
                     Button(
                         onClick = {
                             viewModel.updateBill(
-                                bill.bill.copy(amount = editedAmount, notes = editedNotes, dueDate = editedDueDate, reminderDate = editedReminderDate)
+                                bill.bill.copy(amount = amountInput, notes = editedNotes, dueDate = editedDueDate, reminderDate = editedReminderDate)
                             )
                             isExpanded = false
                         }
