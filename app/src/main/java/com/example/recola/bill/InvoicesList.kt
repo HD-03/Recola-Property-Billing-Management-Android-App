@@ -156,7 +156,7 @@ private fun InvoiceCard(viewModel: BillViewModel, invoice: InvoiceWithTenantAndB
             }
             if (isExpanded) {
                 Spacer(Modifier.height(8.dp))
-                var amountInput by remember { mutableDoubleStateOf(0.0) }
+                var amountInput by remember { mutableDoubleStateOf(invoice.invoice.amount) }
 
                 OutlinedTextField(
                     value = if (amountInput == 0.0) "" else amountInput.toString(),

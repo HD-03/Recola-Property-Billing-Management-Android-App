@@ -130,7 +130,7 @@ private fun BillCard(viewModel: BillViewModel, bill: BillWithPropertyAndTenantsA
                     Text("Issue Invoice")
                 }
                 Spacer(Modifier.height(8.dp))
-                var amountInput by remember { mutableDoubleStateOf(0.0) }
+                var amountInput by remember { mutableDoubleStateOf(bill.bill.amount) }
 
                 OutlinedTextField(
                     value = if (amountInput == 0.0) "" else amountInput.toString(),
