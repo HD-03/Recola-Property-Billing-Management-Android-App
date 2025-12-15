@@ -1,6 +1,5 @@
 package com.example.recola.bill
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -10,11 +9,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -26,17 +30,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.recola.bill.data.InvoiceEntity
 import com.example.recola.bill.data.relations.InvoiceWithTenantAndBillAndProperty
-import com.example.recola.property.getBitmap
+import com.example.recola.tenant.data.TenantEntity
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun InvoicesList(viewModel: BillViewModel, navController: NavController) {
     val invoices by viewModel.invoicesWithTenantAndBillAndProperty.collectAsState(initial = emptyList())
+    TenantsDropdown(viewModel)
     LazyColumn(
         modifier = Modifier
             .fillMaxWidth()
@@ -44,18 +47,81 @@ fun InvoicesList(viewModel: BillViewModel, navController: NavController) {
         contentPadding = PaddingValues(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        invoices.forEach { invoice ->
-            item {
-                InvoiceCard(viewModel, invoice, navController)
+        item {
+            Text("Outstanding invoices", style = MaterialTheme.typography.titleMedium)
+        }
+        invoices.filter { !it.invoice.isPaid }.forEach { invoice ->
+            if (viewModel.selectedTenant.value == null || invoice.tenant.tenantId == viewModel.selectedTenant.value?.tenant?.tenantId) {
+                item {
+                    InvoiceCard(viewModel, invoice, navController)
+                }
+            }
+        }
+        item {
+            Text("Paid invoices", style = MaterialTheme.typography.titleMedium)
+        }
+        invoices.filter { it.invoice.isPaid }.forEach { invoice ->
+            if (viewModel.selectedTenant.value == null || invoice.tenant.tenantId == viewModel.selectedTenant.value?.tenant?.tenantId) {
+                item {
+                    InvoiceCard(viewModel, invoice, navController)
+                }
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TenantsDropdown(viewModel: BillViewModel) {
+    val tenants by viewModel.tenants.collectAsState(initial = emptyList())
+    var tenantFilterExpanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(
+        expanded = tenantFilterExpanded,
+        onExpandedChange = { tenantFilterExpanded = !tenantFilterExpanded },
+        modifier = Modifier.fillMaxWidth().padding(16.dp)
+    ) {
+        OutlinedTextField(
+            value = viewModel.selectedTenant.value?.let { "${it.tenant.forename}, ${it.tenant.surname}, ${it.property?.addressLine1}" }
+                ?: "All Tenants",
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Filter by Tenant") },
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(),
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = tenantFilterExpanded) },
+        )
+
+        ExposedDropdownMenu(
+            expanded = tenantFilterExpanded,
+            onDismissRequest = { tenantFilterExpanded = false }
+        ) {
+            DropdownMenuItem(
+                text = { Text("All") },
+                onClick = {
+                    viewModel.selectedTenant.value = null
+                    tenantFilterExpanded = false
+                }
+            )
+
+            tenants.forEach { t ->
+                DropdownMenuItem(
+                    text = { Text("${t.tenant.forename}, ${t.tenant.surname}, ${t.property?.addressLine1}") },
+                    onClick = {
+                        viewModel.selectedTenant.value = t
+                        tenantFilterExpanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+
 @Composable
 private fun InvoiceCard(viewModel: BillViewModel, invoice: InvoiceWithTenantAndBillAndProperty, navController: NavController) {
     var isExpanded by remember { mutableStateOf(false) }
-    val dateFormatter = java.time.format.DateTimeFormatter.ofPattern("dd/MMM/yyyy")
+    val dateFormatter = DateTimeFormatter.ofPattern("dd, MMM, yyyy")
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
@@ -71,8 +137,18 @@ private fun InvoiceCard(viewModel: BillViewModel, invoice: InvoiceWithTenantAndB
             Text(text = "Tenant: ${invoice.tenant.forename} ${invoice.tenant.surname}")
             Text(text = "Bill: ${invoice.billWithProperty.bill.utility} for ${invoice.billWithProperty.property.property.addressLine1}, ${invoice.billWithProperty.property.property.postcode}, ${invoice.billWithProperty.bill.dueDate}")
             Text(text = "Amount: £${invoice.invoice.amount}")
-            Text(text = "Due Date: ${invoice.invoice.dueDate.format(dateFormatter)}")
-            Text(text = "Status: ${if (invoice.invoice.isPaid) "Paid" else "Unpaid"}")
+            Row() {
+                Text(text = "Due Date: ${invoice.invoice.dueDate.format(dateFormatter)}")
+                Spacer(Modifier.width(16.dp))
+                if (invoice.invoice.dueDate.isBefore(java.time.LocalDate.now()) && !invoice.invoice.isPaid) {
+                    Text(text = "Overdue", color = MaterialTheme.colorScheme.error)
+                }
+            }
+            if (invoice.invoice.isPaid) {
+                Text(text = "Paid", color = MaterialTheme.colorScheme.primary)
+            } else {
+                Text(text = "Unpaid", color = MaterialTheme.colorScheme.error)
+            }
             if (isExpanded) {
                 Spacer(Modifier.height(8.dp))
                 var editedAmount by remember { mutableDoubleStateOf(invoice.invoice.amount) }
@@ -100,13 +176,17 @@ private fun InvoiceCard(viewModel: BillViewModel, invoice: InvoiceWithTenantAndB
                     Button(
                         onClick = {
                             viewModel.updateInvoice(
-                                invoice.invoice.copy(isPaid = true)
+                                invoice.invoice.copy(isPaid = !invoice.invoice.isPaid)
                             )
                             isExpanded = false
                         },
                         modifier = Modifier.padding(end = 8.dp)
                     ) {
-                        Text("Mark Paid")
+                        if (invoice.invoice.isPaid) {
+                            Text("Mark as Unpaid")
+                        } else {
+                            Text("Mark as Paid")
+                        }
                     }
                     Button(
                         onClick = {

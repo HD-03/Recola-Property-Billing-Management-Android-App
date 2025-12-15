@@ -4,10 +4,12 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -16,6 +18,7 @@ import androidx.navigation.NavController
 import androidx.compose.runtime.key
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.ui.Alignment
 import com.example.recola.property.data.PropertyEntity
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,7 +39,8 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController, init
     val selectedProperty: PropertyEntity? =
         properties.firstOrNull { it.propertyId == currentPropertyFilter }
 
-    var expandFilter by remember { mutableStateOf(false) }
+    var propertyFilterExpanded by remember { mutableStateOf(false) }
+    var invoiceFilterExpanded by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -66,41 +70,77 @@ fun TenantsScreen(viewModel: TenantViewModel, navController: NavController, init
         )
 
         Spacer(Modifier.height(12.dp))
-
-        ExposedDropdownMenuBox(
-            expanded = expandFilter,
-            onExpandedChange = { expandFilter = !expandFilter }
-        ) {
-            OutlinedTextField(
-                value = selectedProperty?.let { "${it.addressLine1}, ${it.postcode}" }
-                    ?: "All Properties",
-                onValueChange = {},
-                readOnly = true,
-                label = { Text("Filter by Property") },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandFilter) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .menuAnchor()
-            )
-
-            ExposedDropdownMenu(
-                expanded = expandFilter,
-                onDismissRequest = { expandFilter = false }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            ExposedDropdownMenuBox(
+                expanded = propertyFilterExpanded,
+                onExpandedChange = { propertyFilterExpanded = !propertyFilterExpanded },
+                modifier = Modifier.weight(1f)
             ) {
-                DropdownMenuItem(
-                    text = { Text("All Properties") },
-                    onClick = {
-                        viewModel.setPropertyFilter(null)
-                        expandFilter = false
-                    }
+                OutlinedTextField(
+                    value = selectedProperty?.let { "${it.addressLine1}, ${it.postcode}" }
+                        ?: "All Properties",
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Filter by Property") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = propertyFilterExpanded) },
                 )
 
-                properties.forEach { p ->
+                ExposedDropdownMenu(
+                    expanded = propertyFilterExpanded,
+                    onDismissRequest = { propertyFilterExpanded = false }
+                ) {
                     DropdownMenuItem(
-                        text = { Text("${p.addressLine1}, ${p.postcode}") },
+                        text = { Text("All") },
                         onClick = {
-                            viewModel.setPropertyFilter(p.propertyId)
-                            expandFilter = false
+                            viewModel.setPropertyFilter(null)
+                            propertyFilterExpanded = false
+                        }
+                    )
+
+                    properties.forEach { p ->
+                        DropdownMenuItem(
+                            text = { Text("${p.addressLine1}, ${p.postcode}") },
+                            onClick = {
+                                viewModel.setPropertyFilter(p.propertyId)
+                                propertyFilterExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
+            Box {
+                OutlinedButton(
+                    onClick = { invoiceFilterExpanded = true },
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(Icons.Default.FilterAlt, contentDescription = "Filter")
+                    Spacer(Modifier.width(2.dp))
+                    Text(viewModel.selectedInvoiceFilter.value)
+                }
+
+                DropdownMenu(
+                    expanded = invoiceFilterExpanded,
+                    onDismissRequest = { invoiceFilterExpanded = false }
+                ) {
+                    DropdownMenuItem(
+                        text = { Text("All Tenants") },
+                        onClick = {
+                            viewModel.selectedInvoiceFilter.value = "All"
+                            invoiceFilterExpanded = false
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Tenants with outstanding invoices") },
+                        onClick = {
+                            viewModel.selectedInvoiceFilter.value = "Outstanding"
+                            invoiceFilterExpanded = false
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Tenants with overdue invoices") },
+                        onClick = {
+                            viewModel.selectedInvoiceFilter.value = "Overdue"
+                            invoiceFilterExpanded = false
                         }
                     )
                 }

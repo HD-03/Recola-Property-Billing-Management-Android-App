@@ -254,13 +254,15 @@ fun InvoiceDropdown(
             modifier = Modifier.fillMaxWidth()
         ) {
             for (invoice in invoices) {
-                DropdownMenuItem(
-                    text = { Text(formatInvoiceText(invoice)) },
-                    onClick = {
-                        onInvoiceSelected(invoice)
-                        expanded = false
-                    }
-                )
+                if (!invoice.invoice.isPaid) {
+                    DropdownMenuItem(
+                        text = { Text(formatInvoiceText(invoice)) },
+                        onClick = {
+                            onInvoiceSelected(invoice)
+                            expanded = false
+                        }
+                    )
+                }
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.example.recola.bill
 
 import android.app.Application
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
@@ -11,6 +12,8 @@ import com.example.recola.property.data.PropertyEntity
 import com.example.recola.supplier.data.SupplierEntity
 import com.example.recola.supplier.data.Utility
 import com.example.recola.supplier.data.UtilitySupplierEntity
+import com.example.recola.tenant.data.TenantEntity
+import com.example.recola.tenant.data.relations.TenantWithPropertyAndInvoices
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +32,8 @@ class BillViewModel(app: Application) : AndroidViewModel(app) {
     private val billDAO = ReColaDatabase.Companion.getDB(app).BillDao()
     private val propertyDAO = ReColaDatabase.Companion.getDB(app).PropertyDAO()
 
+    private val tenantDAO = ReColaDatabase.getDB(app).TenantDAO()
+
     val bills = billDAO.getBillsWithPropertiesAndSuppliers().stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
@@ -40,6 +45,10 @@ class BillViewModel(app: Application) : AndroidViewModel(app) {
     val invoicesWithTenantAndBillAndProperty = billDAO.getInvoicesWithTenant().stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
+
+    val tenants = tenantDAO.getAllWithProperty().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    var selectedTenant = mutableStateOf<TenantWithPropertyAndInvoices?>(null)
 
     fun addBill(property: PropertyEntity, supplier: UtilitySupplierEntity, utility: Utility, amount: Double, dueDate: LocalDate, isPaid: Boolean, reminderDate: LocalDate, imagePath: String?, notes: String?) {
         val newBill = BillEntity(

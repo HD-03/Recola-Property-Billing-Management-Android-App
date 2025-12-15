@@ -28,10 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.recola.bill.data.relations.BillWithPropertyAndTenantsAndSupplier
 import com.example.recola.property.getBitmap
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -49,11 +51,22 @@ fun BillsList(viewModel: BillViewModel, navController: NavController) {
         contentPadding = PaddingValues(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        bills.forEach { bill ->
+        item {
+            Text("Outstanding Bills", style = MaterialTheme.typography.titleMedium)
+        }
+        bills.filter { !it.bill.isPaid }.forEach { bill ->
             item {
                 BillCard(viewModel, bill, navController)
             }
         }
+        item {
+            Text("Paid Bills", style = MaterialTheme.typography.titleMedium)
+        }
+        bills.filter { it.bill.isPaid }.forEach { bill ->
+            item {
+                BillCard(viewModel, bill, navController)
+            }
+            }
     }
 }
 
@@ -77,9 +90,17 @@ private fun BillCard(viewModel: BillViewModel, bill: BillWithPropertyAndTenantsA
             Text(text = "Utility: ${bill.bill.utility}")
             Text(text = "Supplier: ${bill.supplier.name}")
             Text(text = "Amount: £${bill.bill.amount}")
-            // Due date should be red if overdue and green if upcoming
-            Text(text = "Due Date: ${bill.bill.dueDate.format(dateFormatter)}")
-            Text(text = "Status: ${if (bill.bill.isPaid) "Paid" else "Unpaid"}")
+            Row() {
+                Text(text = "Due Date: ${bill.bill.dueDate.format(dateFormatter)}", modifier = Modifier.weight(1f))
+                if (bill.bill.dueDate.isBefore(LocalDate.now()) && !bill.bill.isPaid) {
+                    Text(text = "Overdue", color = MaterialTheme.colorScheme.error, textAlign = TextAlign.End)
+                }
+            }
+            if (bill.bill.isPaid) {
+                Text(text = "Paid", color = MaterialTheme.colorScheme.primary)
+            } else {
+                Text(text = "Unpaid", color = MaterialTheme.colorScheme.error)
+            }
             if (isExpanded) {
                 Spacer(Modifier.height(8.dp))
 
@@ -130,13 +151,17 @@ private fun BillCard(viewModel: BillViewModel, bill: BillWithPropertyAndTenantsA
                     Button(
                         onClick = {
                             viewModel.updateBill(
-                                bill.bill.copy(isPaid = true)
+                                bill.bill.copy(isPaid = !bill.bill.isPaid)
                             )
                             isExpanded = false
                           },
                         modifier = Modifier.padding(end = 8.dp)
                     ) {
-                        Text("Mark Paid")
+                        if (bill.bill.isPaid) {
+                            Text("Mark as Unpaid")
+                        } else {
+                            Text("Mark as Paid")
+                        }
                     }
                     Button(
                         onClick = {
