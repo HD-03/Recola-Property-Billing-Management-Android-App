@@ -6,6 +6,7 @@ import androidx.room.PrimaryKey
 import com.example.recola.property.data.PropertyEntity
 import com.example.recola.supplier.data.SupplierEntity
 import com.example.recola.supplier.data.Utility
+import java.time.LocalDate
 import java.util.Date
 
 @Entity(BillEntity.TABLE_NAME, foreignKeys = [
@@ -28,8 +29,9 @@ data class BillEntity(
     val supplierId: Int,
     val utility: Utility,
     val amount: Double,
-    // Will need to be converted from some data format, Room provides no direct way of storing dates
-    val reminderDate: String,
+    val dueDate: LocalDate,
+    val isPaid: Boolean,
+    val reminderDate: LocalDate,
     val imagePath: String?,
     val notes: String?
 ) {

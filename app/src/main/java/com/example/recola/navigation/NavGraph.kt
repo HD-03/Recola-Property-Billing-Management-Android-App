@@ -10,6 +10,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.NavHostController
+import com.example.recola.bill.AddBillScreen
+import com.example.recola.bill.AddInvoiceScreen
+import com.example.recola.bill.AddInvoiceViewModel
 import com.example.recola.bill.BillViewModel
 import com.example.recola.property.PropertyListScreen
 import com.example.recola.bill.BillsScreen
@@ -57,7 +60,24 @@ fun NavGraph(navController : NavHostController, startDestination: String) {
 
         // Bill routes
         composable(BottomNavItem.Bills.route) {
-            BillsScreen(navController)
+            val vm: BillViewModel = viewModel()
+            BillsScreen(vm, navController)
+        }
+
+        composable("bills/add") {
+            val vm: BillViewModel = viewModel()
+            AddBillScreen(vm, navController)
+        }
+
+        composable("bills/invoices/add/{billId}") { backStackEntry ->
+            val billId = backStackEntry.arguments?.getString("billId") ?: "0"
+            val context = LocalContext.current
+            val vm: AddInvoiceViewModel = viewModel(factory = viewModelFactory {
+                initializer {
+                    AddInvoiceViewModel(context.applicationContext as Application, billId.toInt())
+                }
+            })
+            AddInvoiceScreen(vm, navController)
         }
 
         // Supplier routes
