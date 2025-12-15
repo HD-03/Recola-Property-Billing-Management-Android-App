@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.example.recola.bill.data.BillEntity
+import com.example.recola.bill.data.InvoiceEntity
 import com.example.recola.data.ReColaDatabase
 import com.example.recola.property.data.PropertyEntity
 import com.example.recola.supplier.data.SupplierEntity
@@ -20,6 +21,7 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 
@@ -35,7 +37,7 @@ class BillViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
 
-    val allSuppliers = billDAO.getAll().stateIn(
+    val invoicesWithTenantAndBillAndProperty = billDAO.getInvoicesWithTenant().stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
 
@@ -43,7 +45,7 @@ class BillViewModel(app: Application) : AndroidViewModel(app) {
         return billDAO.getBillsForTenant(tenantId)
     }
 
-    fun addBill(property: PropertyEntity, supplier: UtilitySupplierEntity, utility: Utility, amount: Double, dueDate: String, isPaid: Boolean, reminderDate: String, imagePath: String?, notes: String?) {
+    fun addBill(property: PropertyEntity, supplier: UtilitySupplierEntity, utility: Utility, amount: Double, dueDate: LocalDate, isPaid: Boolean, reminderDate: LocalDate, imagePath: String?, notes: String?) {
         val newBill = BillEntity(
             billId = 0,
             propertyId = property.propertyId,
@@ -64,6 +66,12 @@ class BillViewModel(app: Application) : AndroidViewModel(app) {
     fun updateBill(bill: BillEntity) {
         viewModelScope.launch {
             billDAO.update(bill)
+        }
+    }
+
+    fun updateInvoice(invoice: InvoiceEntity) {
+        viewModelScope.launch {
+            billDAO.updateInvoice(invoice)
         }
     }
 }

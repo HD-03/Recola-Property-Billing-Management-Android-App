@@ -33,6 +33,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.recola.property.data.relations.PropertyWithSuppliers
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -132,13 +135,14 @@ fun AddBillScreen(viewModel: BillViewModel, navController: NavController) {
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))
-        var dueDateInput by remember { mutableStateOf("") }
+        var dueDate by remember { mutableStateOf<LocalDate>(LocalDate.now()) }
         var showDatePicker by remember { mutableStateOf(false) }
-        var reminderDateInput by remember { mutableStateOf("") }
+        var reminderDate by remember { mutableStateOf<LocalDate>(LocalDate.now()) }
         var showReminderDatePicker by remember { mutableStateOf(false) }
+        val dateFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
         OutlinedTextField(
-            value = dueDateInput,
-            onValueChange = { dueDateInput = it },
+            value = dueDate?.format(dateFormatter) ?: "",
+            onValueChange = {},
             label = { Text("Due Date") },
             modifier = Modifier.fillMaxWidth(),
             readOnly = true,
@@ -152,18 +156,13 @@ fun AddBillScreen(viewModel: BillViewModel, navController: NavController) {
             }
         )
         if (showDatePicker) {
-            val context = androidx.compose.ui.platform.LocalContext.current
+            val context = LocalContext.current
             val calendar = java.util.Calendar.getInstance()
             android.app.DatePickerDialog(
                 context,
                 { _, year, month, dayOfMonth ->
-                    val cal = java.util.Calendar.getInstance().apply {
-                        set(java.util.Calendar.YEAR, year)
-                        set(java.util.Calendar.MONTH, month)
-                        set(java.util.Calendar.DAY_OF_MONTH, dayOfMonth)
-                    }
-                    val dateFormat = java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.getDefault())
-                    dueDateInput = dateFormat.format(cal.time)
+                    // month returned by DatePickerDialog is 0-based, LocalDate month is 1-based
+                    dueDate = LocalDate.of(year, month + 1, dayOfMonth)
                     showDatePicker = false
                 },
                 calendar.get(java.util.Calendar.YEAR),
@@ -173,8 +172,8 @@ fun AddBillScreen(viewModel: BillViewModel, navController: NavController) {
         }
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
-            value = reminderDateInput,
-            onValueChange = { reminderDateInput = it },
+            value = reminderDate?.format(dateFormatter) ?: "",
+            onValueChange = {},
             label = { Text("Reminder Date") },
             modifier = Modifier.fillMaxWidth(),
             readOnly = true,
@@ -188,18 +187,12 @@ fun AddBillScreen(viewModel: BillViewModel, navController: NavController) {
             }
         )
         if (showReminderDatePicker) {
-            val context = androidx.compose.ui.platform.LocalContext.current
+            val context = LocalContext.current
             val calendar = java.util.Calendar.getInstance()
             android.app.DatePickerDialog(
                 context,
                 { _, year, month, dayOfMonth ->
-                    val cal = java.util.Calendar.getInstance().apply {
-                        set(java.util.Calendar.YEAR, year)
-                        set(java.util.Calendar.MONTH, month)
-                        set(java.util.Calendar.DAY_OF_MONTH, dayOfMonth)
-                    }
-                    val dateFormat = java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.getDefault())
-                    reminderDateInput = dateFormat.format(cal.time)
+                    reminderDate = LocalDate.of(year, month + 1, dayOfMonth)
                     showReminderDatePicker = false
                 },
                 calendar.get(java.util.Calendar.YEAR),
@@ -220,24 +213,36 @@ fun AddBillScreen(viewModel: BillViewModel, navController: NavController) {
             maxLines = 6
         )
         Spacer(Modifier.height(8.dp))
-        var billImageUri by remember { mutableStateOf<Uri?>(null) }
-        val billImagePickerLauncher = rememberLauncherForActivityResult(
+        var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+        val context = LocalContext.current
+        val imagePickerLauncher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.GetContent()
         ) { uri: Uri? ->
-            billImageUri = uri
+            uri?.let {
+                try {
+                    val inputStream = context.contentResolver.openInputStream(it)
+                    val fileName = "bill_${System.currentTimeMillis()}.jpg"
+                    val file = java.io.File(context.filesDir, fileName)
+
+                    inputStream?.use { input ->
+                        file.outputStream().use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+
+                    selectedImageUri = Uri.fromFile(file)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    selectedImageUri = null
+                }
+            }
         }
+
         Button(
-            onClick = { billImagePickerLauncher.launch("image/*") },
+            onClick = { imagePickerLauncher.launch("image/*") },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(
-                text = if (billImageUri != null) "Change Bill Image" else "Select Bill Image"
-            )
-        }
-        if (billImageUri != null) {
-            Text("Image selected ✓", modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
-        } else {
-            Spacer(Modifier.height(8.dp))
+            Text("Select Bill Image")
         }
 
         Button(
@@ -249,10 +254,10 @@ fun AddBillScreen(viewModel: BillViewModel, navController: NavController) {
                         supplier = supplierEntity,
                         utility = selectedUtility!!,
                         amount = amountInput,
-                        dueDate = dueDateInput,
-                        reminderDate = reminderDateInput,
+                        dueDate = dueDate,
+                        reminderDate = reminderDate,
                         notes = notesInput,
-                        imagePath = billImageUri.toString(),
+                        imagePath = selectedImageUri?.path,
                         isPaid = false
                     )
                     navController.popBackStack()

@@ -4,11 +4,14 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import android.content.Context
+import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.recola.bill.data.BillEntity
 import com.example.recola.bill.data.BillPaymentEntity
 import com.example.recola.bill.data.BillDao
 import com.example.recola.bill.data.BillPaymentDao
+import com.example.recola.bill.data.InvoiceEntity
+import com.example.recola.data.converters.AppTypeConverters
 import com.example.recola.landlord.data.LandlordDAO
 import com.example.recola.landlord.data.LandlordEntity
 import com.example.recola.property.data.PropertyDAO
@@ -23,8 +26,10 @@ import com.example.recola.tenant.data.TenantEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
-@Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, BillPaymentEntity::class, PropertySupplierCrossRef::class, LandlordEntity::class], version = 10, exportSchema = false)
+@Database(entities = [PropertyEntity::class, TenantEntity::class, SupplierEntity::class, UtilitySupplierEntity::class, BillEntity::class, BillPaymentEntity::class, PropertySupplierCrossRef::class, LandlordEntity::class, InvoiceEntity::class], version = 11, exportSchema = false)
+@TypeConverters(AppTypeConverters::class)
 abstract class ReColaDatabase : RoomDatabase() {
     abstract fun PropertyDAO(): PropertyDAO
     abstract fun TenantDAO(): TenantDAO
@@ -94,7 +99,7 @@ abstract class ReColaDatabase : RoomDatabase() {
 
                         val billDao = getDB(context).BillDao()
                         val bills = listOf(
-                            BillEntity(0, 1, 1, Utility.Electric, 50.0, "23/14/2026", false, "20/14/2026", null, null)
+                            BillEntity(0, 1, 1, Utility.Electric, 50.0, LocalDate.of(2026, 6, 13), false, LocalDate.of(2026, 6, 5), null, null)
                         )
 
                         for (bill in bills) {

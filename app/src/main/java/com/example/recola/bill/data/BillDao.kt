@@ -5,8 +5,8 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
-import com.example.recola.tenant.data.TenantEntity
-import com.example.recola.tenant.data.relations.TenantWithProperty
+import com.example.recola.bill.data.relations.BillWithPropertyAndTenantsAndSupplier
+import com.example.recola.bill.data.relations.InvoiceWithTenantAndBillAndProperty
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -22,11 +22,11 @@ interface BillDao {
 
     @Transaction
     @Query("SELECT * FROM " + BillEntity.TABLE_NAME)
-    fun getBillsWithPropertiesAndSuppliers(): Flow<List<BillWithPropertyAndSupplier>>
+    fun getBillsWithPropertiesAndSuppliers(): Flow<List<BillWithPropertyAndTenantsAndSupplier>>
 
     @Transaction
     @Query("SELECT * FROM " + BillEntity.TABLE_NAME + " WHERE billId = :billId")
-    fun getBillWithPropertyAndSupplier(billId: Int): Flow<BillWithPropertyAndSupplier?>
+    fun getBillWithPropertyAndSupplier(billId: Int): Flow<BillWithPropertyAndTenantsAndSupplier?>
 
     @Query("""
     SELECT b.* FROM ${BillEntity.TABLE_NAME} AS b
@@ -35,4 +35,14 @@ interface BillDao {
     WHERE bp.tenantId = :tenantId
 """)
     fun getBillsForTenant(tenantId: Int): Flow<List<BillEntity>>
+
+
+    @Query("SELECT * FROM " + InvoiceEntity.TABLE_NAME)
+    fun getInvoicesWithTenant(): Flow<List<InvoiceWithTenantAndBillAndProperty>>
+
+    @Insert
+    suspend fun insertInvoice(invoiceEntity: InvoiceEntity)
+
+    @Update
+    suspend fun updateInvoice(invoiceEntity: InvoiceEntity)
 }
