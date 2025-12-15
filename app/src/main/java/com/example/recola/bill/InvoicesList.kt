@@ -135,7 +135,7 @@ private fun InvoiceCard(viewModel: BillViewModel, invoice: InvoiceWithTenantAndB
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = "Tenant: ${invoice.tenant.forename} ${invoice.tenant.surname}")
-            Text(text = "Bill: ${invoice.billWithProperty.bill.utility} for ${invoice.billWithProperty.property.property.addressLine1}, ${invoice.billWithProperty.property.property.postcode}, ${invoice.billWithProperty.bill.dueDate}")
+            Text(text = "Bill: ${invoice.billWithProperty.bill.utility} for ${invoice.billWithProperty.property.property.addressLine1}, ${invoice.billWithProperty.property.property.postcode}, ${invoice.billWithProperty.bill.dueDate.format(dateFormatter)}")
             Text(text = "Amount: £${invoice.invoice.amount}")
             Row() {
                 Text(text = "Due Date: ${invoice.invoice.dueDate.format(dateFormatter)}")

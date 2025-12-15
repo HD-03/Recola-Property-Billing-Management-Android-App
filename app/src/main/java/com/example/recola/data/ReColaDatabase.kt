@@ -37,7 +37,7 @@ abstract class ReColaDatabase : RoomDatabase() {
     companion object {
         private const val DB_NAME = "recola_db"
 
-        private fun buildDatabase(context: Context) = Room.databaseBuilder( context, ReColaDatabase::class.java, DB_NAME).fallbackToDestructiveMigration().addCallback(seedDatabaseCallback(context)).build()
+        private fun buildDatabase(context: Context) = Room.databaseBuilder( context, ReColaDatabase::class.java, DB_NAME).fallbackToDestructiveMigration().build()
 
         @Volatile private var thisDB: ReColaDatabase? = null
 

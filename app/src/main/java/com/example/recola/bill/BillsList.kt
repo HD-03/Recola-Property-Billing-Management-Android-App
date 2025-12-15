@@ -73,7 +73,7 @@ fun BillsList(viewModel: BillViewModel, navController: NavController) {
 @Composable
 private fun BillCard(viewModel: BillViewModel, bill: BillWithPropertyAndTenantsAndSupplier, navController: NavController) {
     var isExpanded by remember { mutableStateOf(false) }
-    val dateFormatter = DateTimeFormatter.ofPattern("dd MMM yyyy")
+    val dateFormatter = DateTimeFormatter.ofPattern("dd, MMM, yyyy")
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
