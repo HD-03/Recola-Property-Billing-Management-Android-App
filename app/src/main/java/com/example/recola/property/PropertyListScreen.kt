@@ -55,12 +55,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.recola.R
-import com.example.recola.property.data.PropertyWithComputedBills
 import java.io.File
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import com.example.recola.property.data.relations.PropertyWithBills
 
 
 @Composable
@@ -222,7 +222,7 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
             contentPadding = PaddingValues(vertical = 8.dp)
         ) {
             items(filteredProperties) { p ->
-                Log.d("DEBUG", "lat=${p.latitude}, lng=${p.longitude}")
+                Log.d("DEBUG", "lat=${p.property.latitude}, lng=${p.property.longitude}")
 
                 Box(
                     modifier = Modifier.fillMaxWidth(),
@@ -232,13 +232,13 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
                         property = p,
                         viewModel = viewModel,
                         address = buildString {
-                            append(p.addressLine1)
-                            p.addressLine2?.let { append(", $it") }
-                            append(", ${p.postcode ?: ""}")
+                            append(p.property.addressLine1)
+                            p.property.addressLine2?.let { append(", $it") }
+                            append(", ${p.property.postcode ?: ""}")
                         },
-                        description = p.notes.orEmpty(),
-                        imagePath = p.imagePath ?: "",
-                        onClick = { navController.navigate("properties/${p.propertyId}") }
+                        description = p.property.notes.orEmpty(),
+                        imagePath = p.property.imagePath ?: "",
+                        onClick = { navController.navigate("properties/${p.property.propertyId}") }
                     )
                 }
             }
@@ -250,7 +250,7 @@ fun PropertyListScreen(viewModel: PropertyViewModel, navController: NavControlle
 
 @Composable
 fun PropertyCard(
-    property: PropertyWithComputedBills,
+    property: PropertyWithBills,
     viewModel: PropertyViewModel,
     address: String,
     description: String,
@@ -305,7 +305,7 @@ fun PropertyCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 IconButton(
-                    onClick = { viewModel.deleteProperty(property.propertyId) }
+                    onClick = { viewModel.deleteProperty(property.property.propertyId) }
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Delete,

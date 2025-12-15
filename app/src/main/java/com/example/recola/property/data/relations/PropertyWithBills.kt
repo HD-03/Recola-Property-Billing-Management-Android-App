@@ -1,15 +1,16 @@
-package com.example.recola.tenant.data.relations
+package com.example.recola.property.data.relations
 
 import androidx.room.Embedded
 import androidx.room.Relation
+import com.example.recola.bill.data.BillEntity
 import com.example.recola.property.data.PropertyEntity
-import com.example.recola.tenant.data.TenantEntity
 
-data class TenantWithProperty(
-    @Embedded val tenant: TenantEntity,
+data class PropertyWithBills(
+    @Embedded val property: PropertyEntity,
+
     @Relation(
         parentColumn = "propertyId",
         entityColumn = "propertyId"
     )
-    val property: PropertyEntity?
+    val bills: List<BillEntity>
 )

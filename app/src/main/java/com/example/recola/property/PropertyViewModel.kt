@@ -16,9 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import com.example.recola.property.data.PropertyWithComputedBills
-import android.location.Location
 import android.util.Log
+import com.example.recola.property.data.relations.PropertyWithBills
 import com.google.android.gms.location.LocationServices
 import kotlin.math.*
 
@@ -189,10 +188,10 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun filterPropertyByDist(
-        properties: List<PropertyWithComputedBills>,
+        properties: List<PropertyWithBills>,
         deviceLat: Double?,
         deviceLng: Double?
-    ): List<PropertyWithComputedBills> {
+    ): List<PropertyWithBills> {
 
         if (deviceLat == null || deviceLng == null) {
             Log.d("PROXIMITY", "Device location missing")
@@ -200,18 +199,18 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
         }
 
         return properties
-            .filter { it.latitude != null && it.longitude != null }
+            .filter { it.property.latitude != null && it.property.longitude != null }
             .sortedBy { item ->
                 val distance = euclideanDist(
-                    item.latitude!!,
-                    item.longitude!!,
+                    item.property.latitude!!,
+                    item.property.longitude!!,
                     deviceLat,
                     deviceLng
                 )
 
                 Log.d(
                     "DISTANCE_CHECK",
-                    "id=${item.propertyId} distance=$distance"
+                    "id=${item.property.propertyId} distance=$distance"
                 )
 
                 distance
@@ -243,24 +242,24 @@ class PropertyViewModel(app: Application) : AndroidViewModel(app) {
     fun getFilteredProperties(
         searchQuery: String?,
         selectedFilter: String
-    ): Flow<List<PropertyWithComputedBills>> {
-        return propertyDAO.getPropertiesWithComputedBills(searchQuery)
+    ): Flow<List<PropertyWithBills>> {
+        return propertyDAO.searchPropertiesWithBills(searchQuery)
             .map { list ->
                 when (selectedFilter) {
-                    "Has Outstanding Bills" -> list.filter { it.hasOutstandingBills }
-                    "Fully Paid" -> list.filter { !it.hasOutstandingBills }
+                    "Has Outstanding Bills" -> list.filter { (it.bills.filter { !it.isPaid }).isNotEmpty() }
+                    "Fully Paid" -> list.filter { (it.bills.filter { !it.isPaid }).isEmpty() }
                     else -> list
                 }
             }
     }
 
-    suspend fun getOccupiedProperties(properties: List<PropertyWithComputedBills>) =
+    suspend fun getOccupiedProperties(properties: List<PropertyWithBills>) =
         properties.filter { property ->
-            tenantDAO.getTenantWithProperty(property.propertyId).firstOrNull() != null
+            tenantDAO.getTenantWithPropertyAndInvoices(property.property.propertyId).firstOrNull() != null
         }
 
-    suspend fun getVacantProperties(properties: List<PropertyWithComputedBills>) =
+    suspend fun getVacantProperties(properties: List<PropertyWithBills>) =
         properties.filter { property ->
-            tenantDAO.getTenantWithProperty(property.propertyId).firstOrNull() == null
+            tenantDAO.getTenantWithPropertyAndInvoices(property.property.propertyId).firstOrNull() == null
         }
 }

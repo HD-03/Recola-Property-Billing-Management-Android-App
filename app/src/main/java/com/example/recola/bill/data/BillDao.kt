@@ -28,15 +28,6 @@ interface BillDao {
     @Query("SELECT * FROM " + BillEntity.TABLE_NAME + " WHERE billId = :billId")
     fun getBillWithPropertyAndSupplier(billId: Int): Flow<BillWithPropertyAndTenantsAndSupplier?>
 
-    @Query("""
-    SELECT b.* FROM ${BillEntity.TABLE_NAME} AS b
-    INNER JOIN ${BillPaymentEntity.TABLE_NAME} AS bp
-        ON b.billId = bp.billId
-    WHERE bp.tenantId = :tenantId
-""")
-    fun getBillsForTenant(tenantId: Int): Flow<List<BillEntity>>
-
-
     @Query("SELECT * FROM " + InvoiceEntity.TABLE_NAME)
     fun getInvoicesWithTenant(): Flow<List<InvoiceWithTenantAndBillAndProperty>>
 

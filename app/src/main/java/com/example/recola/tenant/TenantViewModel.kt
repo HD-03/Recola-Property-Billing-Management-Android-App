@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.recola.data.ReColaDatabase
 import com.example.recola.tenant.data.TenantEntity
-import com.example.recola.tenant.data.relations.TenantWithProperty
+import com.example.recola.tenant.data.relations.TenantWithPropertyAndInvoices
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,7 +29,7 @@ class TenantViewModel(app: Application) : AndroidViewModel(app) {
     }
     private val allTenantsFlow = tenantDAO.getAllWithProperty()
 
-    val filteredTenants: Flow<List<TenantWithProperty>> =
+    val filteredTenants: Flow<List<TenantWithPropertyAndInvoices>> =
         combine(allTenantsFlow, searchQuery, propertyFilter) { tenants, query, filterId ->
             tenants.filter { t ->
                 val matchesSearch =
@@ -52,7 +52,7 @@ class TenantViewModel(app: Application) : AndroidViewModel(app) {
     }
     val allProperties = propertyDAO.getAll()
 
-    val allTenants: Flow<List<TenantWithProperty>> =
+    val allTenants: Flow<List<TenantWithPropertyAndInvoices>> =
         tenantDAO.getAllWithProperty()
 
     fun deleteTenant(entity: TenantEntity) {

@@ -5,6 +5,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.example.recola.property.data.relations.PropertySupplierCrossRef
+import com.example.recola.property.data.relations.PropertyWithBills
 import com.example.recola.property.data.relations.PropertyWithSuppliers
 import com.example.recola.property.data.relations.PropertyWithSuppliersAndTenants
 import com.example.recola.property.data.relations.PropertyWithTenants
@@ -28,28 +29,10 @@ interface PropertyDAO {
     // Delete property by ID
     @Query("DELETE FROM ${PropertyEntity.TABLE_NAME} WHERE propertyId = :id")
     suspend fun deleteProperty(id: Int)
-    @Query("""
-    SELECT 
-        p.propertyId,
-        p.addressLine1,
-        p.addressLine2,
-        p.postcode,
-        p.imagePath,
-        p.notes,
-        p.latitude,
-        p.longitude,
-        EXISTS(
-            SELECT 1
-            FROM Bill AS b
-            INNER JOIN BillPayment AS bp ON b.billId = bp.billId
-            WHERE b.propertyId = p.propertyId AND bp.paid = 0
-        ) AS hasOutstandingBills
-    FROM Property p
-    WHERE (:searchQuery IS NULL 
-           OR p.addressLine1 LIKE '%' || :searchQuery || '%'
-           OR p.addressLine2 LIKE '%' || :searchQuery || '%')
-""")
-    fun getPropertiesWithComputedBills(searchQuery: String?): Flow<List<PropertyWithComputedBills>>
+
+    @Transaction
+    @Query("SELECT * FROM ${PropertyEntity.TABLE_NAME} WHERE (:searchQuery IS NULL OR addressLine1 LIKE '%' || :searchQuery || '%' OR addressLine2 LIKE '%' || :searchQuery || '%')")
+    fun searchPropertiesWithBills(searchQuery: String?): Flow<List<PropertyWithBills>>
     @Transaction
     @Query("SELECT * FROM " + PropertyEntity.TABLE_NAME)
     fun getPropertiesWithSuppliers(): Flow<List<PropertyWithSuppliers>>

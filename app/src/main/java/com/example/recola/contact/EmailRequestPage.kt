@@ -3,7 +3,6 @@ package com.example.recola.contact
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -40,45 +38,32 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.recola.bill.BillViewModel
 import com.example.recola.bill.data.BillEntity
-import com.example.recola.landlord.LandlordViewModel
+import com.example.recola.bill.data.relations.InvoiceWithBill
 import com.example.recola.property.data.PropertyEntity
-import com.example.recola.property.PropertyViewModel
 import com.example.recola.tenant.data.TenantEntity
-import com.example.recola.tenant.TenantViewModel
-import kotlinx.coroutines.flow.flowOf
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 
 @Composable
-fun EmailRequestPage(
-    propertyViewModel: PropertyViewModel,
-    tenantViewModel: TenantViewModel,
-    billViewModel: BillViewModel,
-    landlordViewModel: LandlordViewModel,
-    tenantId: Int
-) {
-    var selectedBill by remember { mutableStateOf<BillEntity?>(null)}
+fun EmailRequestPage(viewModel: ContactViewModel, ) {
 
-    val tenant by tenantViewModel.getTenantById(tenantId).collectAsState(initial = null)
+    var selectedInvoice by remember { mutableStateOf<InvoiceWithBill?>(null)}
 
-    val landlord by landlordViewModel.landlord.collectAsState(initial = null)
+    val tenantWithPropertyAndInvoices by viewModel.tenantWithInvoices.collectAsState()
 
-    val propertyId = tenant?.propertyId
+    val tenant = tenantWithPropertyAndInvoices?.tenant
 
-    val property by (
-        if (propertyId != null)
-            propertyViewModel.getPropertyById(propertyId)
-        else
-            flowOf<PropertyEntity?>(null)
-    ).collectAsState(initial = null)
+    val invoices = tenantWithPropertyAndInvoices?.invoices ?: emptyList()
 
-    val tenantBills by billViewModel.getBillsForTenant(tenantId).collectAsState(initial = emptyList())
+    val landlord by viewModel.landlord.collectAsState()
+
+    val property = tenantWithPropertyAndInvoices?.property
 
     val addressLine1 = property?.addressLine1
-    val utility = selectedBill?.utility
-    val emailSubject = remember(property, selectedBill) {
+    val utility = selectedInvoice?.bill?.utility
+    val emailSubject = remember(property, selectedInvoice) {
         if (addressLine1 != null && utility != null) {
             "Payment Request - $utility bill for $addressLine1"
         } else ""
@@ -86,21 +71,20 @@ fun EmailRequestPage(
 
     var landlordNotes by remember { mutableStateOf("") }
 
-    val emailPreview = remember(property, tenant, selectedBill, landlord, landlordNotes, emailSubject) {
-        val p = property
-        val t = tenant
-        val bl = selectedBill
+    val emailPreview = remember(property, tenant, selectedInvoice, landlord, landlordNotes, emailSubject) {
+        val bl = selectedInvoice?.bill
         val l = landlord
+        val dateFormatter = DateTimeFormatter.ofPattern("dd MMM yyyy")
 
-        if (p != null && t != null && bl != null && l != null) {
+        if (property != null && tenant != null && bl != null && l != null) {
             """
-            Subject: ${emailSubject}    
+            Subject: $emailSubject    
             
-            Dear ${t.forename},
+            Dear ${tenant.forename},
     
-            This is a reminder that your ${bl.utility} bill for ${p.addressLine1} is now due:
+            This is a reminder that your ${bl.utility} bill for ${property.addressLine1} is now due:
             - Amount Due: ${String.format(Locale.UK, "£%.2f", bl.amount)}
-            - Due Date: ${bl.reminderDate}
+            - Due Date: ${bl.reminderDate.format(dateFormatter)}
     
             Pay by Bank Transfer to:
             ${l.forename} ${l.surname}
@@ -169,10 +153,10 @@ fun EmailRequestPage(
                 Spacer(Modifier.height(8.dp))
 
                 // Select bill
-                BillDropdown(
-                    bills = tenantBills,
-                    selectedBill = selectedBill,
-                    onBillSelected = { selectedBill = it}
+                InvoiceDropdown(
+                    invoices =  invoices,
+                    selectedInvoice = selectedInvoice,
+                    onInvoiceSelected = { selectedInvoice = it}
                 )
             }
         }
@@ -211,7 +195,7 @@ fun EmailRequestPage(
         Button(
             onClick = {
                 val tenant = tenant
-                val bill = selectedBill
+                val bill = selectedInvoice
                 val property = property
 
                 if (tenant != null && bill != null && property != null) {
@@ -235,21 +219,21 @@ fun EmailRequestPage(
 }
 
 @Composable
-fun BillDropdown(
-    bills: List<BillEntity>,
-    selectedBill: BillEntity?,
-    onBillSelected: (BillEntity) -> Unit
+fun InvoiceDropdown(
+    invoices: List<InvoiceWithBill>,
+    selectedInvoice: InvoiceWithBill?,
+    onInvoiceSelected: (InvoiceWithBill) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    val selectedText = formatBillText(selectedBill)
+    val selectedText = formatInvoiceText(selectedInvoice)
 
     Box {
         OutlinedTextField(
             readOnly = true,
             value = selectedText,
             onValueChange = {},
-            label = { Text("Select Bill") },
+            label = { Text("Select Invoice") },
             trailingIcon = {
                 IconButton(onClick = { expanded = !expanded }) {
                     Icon(
@@ -269,11 +253,11 @@ fun BillDropdown(
             onDismissRequest = { expanded = false },
             modifier = Modifier.fillMaxWidth()
         ) {
-            for (bill in bills) {
+            for (invoice in invoices) {
                 DropdownMenuItem(
-                    text = { Text(formatBillText(bill)) },
+                    text = { Text(formatInvoiceText(invoice)) },
                     onClick = {
-                        onBillSelected(bill)
+                        onInvoiceSelected(invoice)
                         expanded = false
                     }
                 )
@@ -307,9 +291,9 @@ fun formatTenantText(tenant: TenantEntity?): String {
     return text
 }
 
-fun formatBillText(bill: BillEntity?): String {
-    val text = if (bill != null) {
-        "${bill.utility}, ${String.format(Locale.UK, "£%.2f", bill.amount)}"
+fun formatInvoiceText(invoiceWithBill: InvoiceWithBill?): String {
+    val text = if (invoiceWithBill != null) {
+        "${invoiceWithBill.bill.utility}, ${String.format(Locale.UK, "£%.2f", invoiceWithBill.invoice.amount)}"
     } else
         ""
     return text
