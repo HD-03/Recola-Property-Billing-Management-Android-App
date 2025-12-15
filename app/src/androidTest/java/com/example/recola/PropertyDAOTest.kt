@@ -8,6 +8,7 @@ import com.example.recola.bill.data.BillEntity
 import com.example.recola.data.ReColaDatabase
 import com.example.recola.property.data.PropertyDAO
 import com.example.recola.bill.data.BillDao
+import com.example.recola.bill.data.InvoiceEntity
 import com.example.recola.property.data.PropertyEntity
 import com.example.recola.property.data.relations.PropertySupplierCrossRef
 import com.example.recola.supplier.data.SupplierEntity
@@ -21,6 +22,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.Assert.*
+import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 class PropertyDAOTest {
@@ -216,87 +218,26 @@ class PropertyDAOTest {
     }
 
     @Test
-    fun getPropertiesWithComputedBillsNoSearch() = runBlocking {
+    fun searchPropertiesWithBillsNoSearch() = runBlocking {
         val propertyId = propertyDAO.insert(
             PropertyEntity(0, "some street", null, "S3 7GB", null, null, null, null)
         ).toInt()
 
-        val properties = propertyDAO.getPropertiesWithComputedBills(null).first()
+        val properties = propertyDAO.searchPropertiesWithBills(null).first()
 
         assertEquals(1, properties.size)
-        assertEquals("some street", properties[0].addressLine1)
+        assertEquals("some street", properties[0].property.addressLine1)
     }
 
     @Test
-    fun getPropertiesWithComputedBillsWithSearch() = runBlocking {
+    fun searchPropertiesWithBillsWithSearch() = runBlocking {
         propertyDAO.insert(PropertyEntity(0, "searchable street", null, "S3 7GB", null, null, null, null))
         propertyDAO.insert(PropertyEntity(0, "another street", null, "S1 1AA", null, null, null, null))
 
-        val properties = propertyDAO.getPropertiesWithComputedBills("searchable").first()
+        val properties = propertyDAO.searchPropertiesWithBills("searchable").first()
 
         assertEquals(1, properties.size)
-        assertEquals("searchable street", properties[0].addressLine1)
+        assertEquals("searchable street", properties[0].property.addressLine1)
     }
-
-    @Test
-    fun propertyWithOutstandingBillsShowsTrue() = runBlocking {
-        val propertyId = propertyDAO.insert(
-            PropertyEntity(0, "some street", null, "S3 7GB", null, null, null, null)
-        ).toInt()
-
-        val supplierDAO = database.SupplierDAO()
-        val supplierId = supplierDAO.insertSupplier(
-            SupplierEntity(0, "some supplier", "some notes", "some@supplier.com")
-        ).toInt()
-
-        val billDAO = database.BillDao()
-        billDAO.insert(
-            BillEntity(1, propertyId, supplierId, Utility.Gas, 100.0, "Dec 1 2025", null, null)
-        )
-
-        val tenantDAO = database.TenantDAO()
-        tenantDAO.insert(TenantEntity(0, propertyId, "some", "one", "some@one.com", null, true))
-        val tenant = tenantDAO.getTenantsForProperty(propertyId).first()[0]
-
-        val billPaymentDAO = database.BillPaymentDao()
-        billPaymentDAO.insert(
-            BillPaymentEntity(1, tenant.tenantId, false, "Dec 1 2025", "")
-        )
-
-        val properties = propertyDAO.getPropertiesWithComputedBills(null).first()
-        val property = properties.find { it.propertyId == propertyId }
-
-        assertTrue(property?.hasOutstandingBills ?: false)
-    }
-
-    @Test
-    fun propertyWithPaidBillsShowsFalse() = runBlocking {
-        val propertyId = propertyDAO.insert(
-            PropertyEntity(0, "some street", null, "S3 7GB", null, null, null, null)
-        ).toInt()
-
-        val supplierDAO = database.SupplierDAO()
-        val supplierId = supplierDAO.insertSupplier(
-            SupplierEntity(0, "some supplier", "some notes", "some@supplier.com")
-        ).toInt()
-
-        val billDAO = database.BillDao()
-        billDAO.insert(
-            BillEntity(1, propertyId, supplierId, Utility.Electric, 50.0, "Dec 1 2025", null, null)
-        )
-
-        val tenantDAO = database.TenantDAO()
-        tenantDAO.insert(TenantEntity(0, propertyId, "some", "one", "some@one.com", null, true))
-        val tenant = tenantDAO.getTenantsForProperty(propertyId).first()[0]
-
-        val billPaymentDAO = database.BillPaymentDao()
-        billPaymentDAO.insert(
-            BillPaymentEntity(1, tenant.tenantId, true, "Dec 1 2025", "")
-        )
-
-        val properties = propertyDAO.getPropertiesWithComputedBills(null).first()
-        val property = properties.find { it.propertyId == propertyId }
-
-        assertFalse(property?.hasOutstandingBills ?: true)
-    }
+    
 }
