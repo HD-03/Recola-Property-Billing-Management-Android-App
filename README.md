@@ -1,4 +1,4 @@
-#University Group Project
+# University Group Project
 
 # ReCoLa
 
@@ -10,3 +10,4 @@ When using the emulator some features are limited -
 such as retrieving an address from a map pin as well as sending an email.
 
 Load the repository into Android studio and press run.
+
